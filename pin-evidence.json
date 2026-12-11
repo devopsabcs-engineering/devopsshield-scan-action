@@ -1,0 +1,49 @@
+{
+  "schema": "devopsshield.pin-evidence/v1",
+  "cutoff": "2026-12-10T23:16:45Z",
+  "release": {
+    "repository": "devopsabcs-engineering/Cad4DevOps-Cad4DevOps",
+    "id": 476929882,
+    "tag": "v6.0.374",
+    "targetSha": "6b97643323ceb768d1868513bfa0bcf1377835df",
+    "publishedAt": "2026-12-10T15:58:01Z",
+    "htmlUrl": "https://github.com/devopsabcs-engineering/Cad4DevOps-Cad4DevOps/releases/tag/v6.0.374"
+  },
+  "producer": {
+    "workflowPath": ".github/workflows/cad4devops-main-ci.yml",
+    "ref": "refs/heads/main",
+    "runId": 48513330522,
+    "runAttempt": 1,
+    "event": "push",
+    "headSha": "6b97643323ceb768d1868513bfa0bcf1377835df",
+    "signingJobs": [
+      "Supply Chain (SBOM, signature, attestation)",
+      "Supply Chain (sign remaining images)"
+    ]
+  },
+  "signer": {
+    "identity": "https://github.com/devopsabcs-engineering/Cad4DevOps-Cad4DevOps/.github/workflows/cad4devops-main-ci.yml@refs/heads/main",
+    "issuer": "https://token.actions.githubusercontent.com",
+    "workflowSha": "6b97643323ceb768d1868513bfa0bcf1377835df"
+  },
+  "linux": {
+    "reference": "docker.io/devopsshield/devopsshield@sha256:5c2cb7bd25f190d2650eff0f4811e104b2b17cda35add9ec6068043616690107",
+    "platform": "linux/amd64",
+    "releaseDigest": "sha256:e364b3da5a6f346fdc67c17603c3a1017e3d9f14d513289ae7bc86488e81d254",
+    "multiArch": true,
+    "binding": "release-origin-manifest artifact 16423166059 of run 48513330522"
+  },
+  "windows": {
+    "reference": "docker.io/devopsshield/devopsshield@sha256:5eb35a6366daab5249403365f37efb99084d9c1ee2112969fb0450a7175c3cfc",
+    "platform": "windows/nanoserver-ltsc2022",
+    "tag": "docker.io/devopsshield/devopsshield:6.0.374.48513330522-nanoserver-ltsc2022",
+    "binding": "run-specific tag resolved at qualification; the producer has no typed Windows push digest (bootstrap, weaker than a candidate receipt)"
+  },
+  "pins": {
+    "version": "6.0.374",
+    "releaseId": 476929882,
+    "sourceSha": "6b97643323ceb768d1868513bfa0bcf1377835df",
+    "linux": "docker.io/devopsshield/devopsshield@sha256:5c2cb7bd25f190d2650eff0f4811e104b2b17cda35add9ec6068043616690107",
+    "windows": "docker.io/devopsshield/devopsshield@sha256:5eb35a6366daab5249403365f37efb99084d9c1ee2112969fb0450a7175c3cfc"
+  }
+}

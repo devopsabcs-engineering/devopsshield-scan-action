@@ -1,0 +1,7 @@
+{
+  "version": "6.0.374",
+  "releaseId": 476929882,
+  "sourceSha": "6b97643323ceb768d1868513bfa0bcf1377835df",
+  "linux": "docker.io/devopsshield/devopsshield@sha256:5c2cb7bd25f190d2650eff0f4811e104b2b17cda35add9ec6068043616690107",
+  "windows": null
+}

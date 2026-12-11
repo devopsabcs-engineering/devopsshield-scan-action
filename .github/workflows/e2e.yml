@@ -1,0 +1,111 @@
+name: E2E (private)
+
+# Scans a dedicated test organization with a read-only GitHub App installation token.
+on:
+  workflow_dispatch:
+    inputs:
+      organization:
+        description: Test organization login to scan (the App must be installed there).
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: e2e
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  scan:
+    name: Scan test organization
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment: e2e
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Mint read-only installation token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SCAN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SCAN_APP_PRIVATE_KEY }}
+          owner: ${{ inputs.organization }}
+          # No permission-* inputs: v3.4.0 has none for organization Administration, and any subset would
+          # silently drop the Actions policy controls. The App installation itself grants read-only access.
+
+      - name: Run the action from this commit
+        id: scan
+        uses: ./
+        with:
+          organization: ${{ inputs.organization }}
+          token: ${{ steps.app-token.outputs.token }}
+          timeout-minutes: 60
+
+      - name: Assert outputs and SARIF structure
+        env:
+          SARIF_FILE: ${{ steps.scan.outputs.sarif-file }}
+          CSV_FILE: ${{ steps.scan.outputs.csv-file }}
+          RESULTS_COUNT: ${{ steps.scan.outputs.results-count }}
+          ERROR_COUNT: ${{ steps.scan.outputs.error-count }}
+        run: |
+          # shellcheck disable=SC2016 # JavaScript template literals, not shell expansions
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const { SARIF_FILE, CSV_FILE, RESULTS_COUNT, ERROR_COUNT, RUNNER_TEMP } = process.env;
+            const fail = (text) => { console.error(text); process.exit(1); };
+            if (!SARIF_FILE || !SARIF_FILE.startsWith(`${RUNNER_TEMP}/devopsshield/`)) fail("sarif-file output missing or outside RUNNER_TEMP");
+            const sarif = JSON.parse(fs.readFileSync(SARIF_FILE, "utf8").replace(/^\uFEFF/, ""));
+            if (sarif.version !== "2.1.0" || !Array.isArray(sarif.runs) || sarif.runs.length < 1) fail("not SARIF 2.1.0");
+            const results = sarif.runs.flatMap((run) => run.results ?? []);
+            const count = Number(RESULTS_COUNT);
+            if (!(count > 0)) fail("expected seeded findings, results-count is " + RESULTS_COUNT);
+            if (results.length !== count) fail(`results-count ${count} != SARIF results ${results.length}`);
+            if (!(Number(ERROR_COUNT) >= 0)) fail("error-count missing");
+            if (CSV_FILE && !fs.statSync(CSV_FILE).isFile()) fail("csv-file output is not a file");
+            console.log(`SARIF 2.1.0 with ${count} results (${ERROR_COUNT} error).`);
+          '
+
+      - name: Assert the main step left no owned container
+        run: |
+          left="$(docker ps -aq --filter label=com.devopsshield.owner)"
+          [ -z "${left}" ] || { docker ps -a --filter label=com.devopsshield.owner; exit 1; }
+
+      # The post step runs after every step of this job, so it cannot be observed here. Exercise the same
+      # entry point explicitly against a stopped owned container and a foreign one.
+      - name: Exercise the post-step cleanup entry point
+        run: |
+          image="$(node -p 'require("./src/image-pins.json").linux')"
+          owner="$(cat /proc/sys/kernel/random/uuid)"
+          other="$(cat /proc/sys/kernel/random/uuid)"
+          docker create --name "devopsshield-${owner}" --label "com.devopsshield.owner=${owner}" "${image}" > /dev/null
+          docker create --name "devopsshield-${other}" --label "com.devopsshield.owner=${other}" "${image}" > /dev/null
+          env "STATE_devopsshield-owner=${owner}" node dist/cleanup.js
+          [ -z "$(docker ps -aq --filter "label=com.devopsshield.owner=${owner}")" ] || { echo "::error::owned container was not removed"; exit 1; }
+          [ -n "$(docker ps -aq --filter "label=com.devopsshield.owner=${other}")" ] || { echo "::error::foreign container was removed"; exit 1; }
+          docker rm -f "devopsshield-${other}" > /dev/null
+
+      - name: Upload reports for review
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-reports
+          path: |
+            ${{ steps.scan.outputs.sarif-file }}
+            ${{ steps.scan.outputs.csv-file }}
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Assert no labelled containers remain
+        if: always()
+        run: |
+          left="$(docker ps -aq --filter label=com.devopsshield.owner)"
+          [ -z "${left}" ] || { docker ps -a --filter label=com.devopsshield.owner; exit 1; }

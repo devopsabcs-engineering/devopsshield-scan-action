@@ -1,0 +1,9 @@
+{
+  "all": true,
+  "include": ["test-dist/src/**/*.js"],
+  "exclude": ["test-dist/src/vendor/scanner-core/tests/**", "test-dist/src/vendor/scanner-core/src/index.js", "test-dist/tests/**"],
+  "reporter": ["text", "lcov", "cobertura"],
+  "report-dir": "coverage",
+  "check-coverage": true,
+  "lines": 90
+}

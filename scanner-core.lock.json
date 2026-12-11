@@ -1,0 +1,21 @@
+{
+  "schema": "devopsshield.vendor-lock/v1",
+  "sourceRepository": "https://github.com/devopsabcs-engineering/devopsshield-scanner-extension",
+  "sourceCommit": "7b79cab54d69c7e5f21a871e1fcae60db10d10fd",
+  "sourcePath": "packages/scanner-core",
+  "vendorPath": "src/vendor/scanner-core",
+  "files": {
+    "src/docker.ts": "de82c73510b88d61aa7f01e8e8153b768778ab3b172e3281e63de1c24956c523",
+    "src/errors.ts": "6cfce746bdef08ad33aa8deb05e0e9f981fd454eb61e5bc62c53dbb5d1b68eb0",
+    "src/image.ts": "3583d7729ad222d554518d4fd22d0f2de1e217ad6cf5ba4d6e53c78606ee9654",
+    "src/index.ts": "67544a24aa39e6b01f18d0188a492794dab74d0a6630e6f82da1bdc1b12bf94a",
+    "src/output.ts": "7f389fc7585391a5b535afe2b9b062c84d2c2c51d5fd27027f701cbf3dd9880f",
+    "src/sanitize.ts": "2190e2f35c841581bdb778af6e4437c19bdb34cb475bab6e517062b5e311803d",
+    "tests/support/fakes.ts": "ce1d7ba2327efe8b6a5eebf3d8b12a9948e6b55342ed3be6b79d25e5245b9285",
+    "tests/support/reporter.ts": "1655288c3ae17afd9cdf7c6a16fdc0986d9d5efc4e07c2743a28846c785a6441",
+    "tests/unit/docker.test.ts": "ab2e9681334e4e29e0fceb42bce4fc0f6e2253174378b708517d5ff52f96b71c",
+    "tests/unit/image.test.ts": "926c338ae89f22bebbb5ecfa3490128bfed01d4817a4b0606169da67151c466c",
+    "tests/unit/output.test.ts": "42193a219a094c3320241d6450dd785707aae27a1b42eda09ace8b339d884b28",
+    "tests/unit/sanitize.test.ts": "1bc45889b915a3f0e41e7d1c07159d063c3b6978f3c32bbea933ab2b4f70972b"
+  }
+}
