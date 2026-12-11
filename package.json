@@ -20,13 +20,13 @@
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
-    "@types/node": "^24.10.0",
+    "@types/node": "^26.6.11",
     "c8": "^12.0.0",
     "esbuild": "0.28.2",
     "eslint": "^10.16.0",
     "mocha": "^12.0.3",
     "mocha-junit-reporter": "^2.2.1",
-    "typescript": "^5.7.3",
+    "typescript": "^7.0.2",
     "typescript-eslint": "^8.75.0",
     "yaml": "^2.8.1"
   }
