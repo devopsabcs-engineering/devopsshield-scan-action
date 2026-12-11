@@ -1,6 +1,6 @@
 {
   "name": "devopsshield-scan-action",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "GitHub Action that runs the digest-pinned DevOps Shield v6 scanner against a GitHub organization in observation mode.",
   "license": "MIT",

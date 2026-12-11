@@ -158,8 +158,9 @@ npm run package
 ## Releasing
 
 1. Merge the release changes to `main` with an up-to-date `dist/`.
-2. Push an immutable tag `vX.Y.Z` on that commit. The release workflow verifies the source and `dist/`, attests `dist/index.js` and `dist/cleanup.js` with build provenance, and creates the GitHub release after approval in the `release` environment.
-3. Move the major tag manually after the release is published, and record the commit SHA in the release notes:
+2. Push an immutable tag `vX.Y.Z` on that commit. The release workflow verifies the source and `dist/`, attests `dist/index.js` and `dist/cleanup.js` with build provenance, and creates a draft GitHub release after approval in the `release` environment.
+3. Open the draft release, select **Publish this Action to the GitHub Marketplace** (primary category Security), and publish it. A published release is immutable, so the Marketplace choice cannot be added later.
+4. Move the major tag manually after the release is published, and record the commit SHA in the release notes:
 
    ```bash
    git tag -f v1 vX.Y.Z^{commit}

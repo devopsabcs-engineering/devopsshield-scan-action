@@ -79,11 +79,12 @@ jobs:
             dist/index.js
             dist/cleanup.js
 
-      - name: Create GitHub release
+      - name: Create draft GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
           (cd dist && sha256sum index.js cleanup.js) > "${RUNNER_TEMP}/dist-sha256sums.txt"
-          gh release create "${TAG}" --repo "${GITHUB_REPOSITORY}" --verify-tag --title "${TAG}" --generate-notes \
+          # Draft: Marketplace publication is a release-form choice, and the release becomes immutable once published.
+          gh release create "${TAG}" --repo "${GITHUB_REPOSITORY}" --verify-tag --draft --title "${TAG}" --generate-notes \
             dist/index.js dist/cleanup.js "${RUNNER_TEMP}/dist-sha256sums.txt"
