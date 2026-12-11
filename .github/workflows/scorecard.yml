@@ -13,6 +13,8 @@ permissions: {}
 jobs:
   analysis:
     name: Scorecard analysis
+    # Scorecard cannot read a private repository with the workflow token.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
