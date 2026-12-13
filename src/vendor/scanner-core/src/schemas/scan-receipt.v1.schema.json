@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:devopsshield:scan-receipt:v1",
+  "title": "DevOps Shield scan receipt v1",
+  "description": "Coverage receipt written last by a headless DevOps Shield scan (DevOpsShield-SecurityScanner-Receipt.json). Facts plus the producer's own verdict; consumers apply their own fail-closed rules. See docs/SCAN_RECEIPT.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "nonce", "assessmentId", "producer", "provider", "target", "scope", "policy",
+    "stages", "inventory", "controls", "findings", "reports", "timing", "verdict"
+  ],
+  "properties": {
+    "schema": { "const": "devopsshield.scan-receipt/v1" },
+    "nonce": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9_-]{32,128}$" },
+    "assessmentId": { "$ref": "#/$defs/guid" },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product", "version", "sourceSha", "imageDigest", "platform"],
+      "properties": {
+        "product": { "const": "DevOps Shield" },
+        "version": { "type": ["string", "null"], "minLength": 1 },
+        "sourceSha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+        "imageDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+        "platform": { "type": "string", "pattern": "^[a-z0-9]+/[a-z0-9]+$" }
+      }
+    },
+    "provider": { "enum": ["AzureDevOps", "GitHub", "GitLab"] },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestedOrganization", "normalizedOrganization", "effectiveOrganizationId", "orgIdSynthetic"],
+      "properties": {
+        "requestedOrganization": { "type": "string" },
+        "normalizedOrganization": { "type": "string" },
+        "effectiveOrganizationId": { "oneOf": [{ "$ref": "#/$defs/guid" }, { "type": "null" }] },
+        "orgIdSynthetic": { "type": ["boolean", "null"] }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["declared", "label", "tier", "includedQuantityCap", "capped", "resourcesExcludedByCap"],
+      "properties": {
+        "declared": { "const": "visibleScope" },
+        "label": { "type": "string", "minLength": 1 },
+        "tier": { "enum": ["freemium", "licensed", null] },
+        "includedQuantityCap": { "type": ["integer", "null"], "minimum": 0 },
+        "capped": { "type": "boolean" },
+        "resourcesExcludedByCap": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "assignedControlIds"],
+      "properties": {
+        "revision": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+        "assignedControlIds": {
+          "oneOf": [
+            { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "stages": {
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "status", "startedUtc", "durationSeconds"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "status": { "type": "string", "minLength": 1 },
+              "startedUtc": { "type": ["string", "null"] },
+              "durationSeconds": { "type": ["integer", "null"], "minimum": 0 }
+            }
+          }
+        },
+        { "type": "null" }
+      ]
+    },
+    "inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["complete", "evaluatedResources", "collections"],
+      "properties": {
+        "complete": { "type": ["boolean", "null"] },
+        "evaluatedResources": { "$ref": "#/$defs/count" },
+        "collections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["resourceType", "evaluatedResources", "resourceIdSha256", "authFailures", "rateLimited", "failedRequests", "complete"],
+            "properties": {
+              "resourceType": { "type": "string", "minLength": 1 },
+              "evaluatedResources": { "$ref": "#/$defs/count" },
+              "resourceIdSha256": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/sha256" } },
+              "authFailures": { "$ref": "#/$defs/optionalCount" },
+              "rateLimited": { "$ref": "#/$defs/optionalCount" },
+              "failedRequests": { "$ref": "#/$defs/optionalCount" },
+              "complete": { "type": ["boolean", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "controlId", "assigned", "severity", "evaluatorRan", "applicable", "compliant", "nonCompliant",
+          "skipped", "skipReasons", "notEvaluated", "failed", "excludedByCap"
+        ],
+        "properties": {
+          "controlId": { "type": "string", "minLength": 1 },
+          "assigned": { "type": "boolean" },
+          "severity": { "enum": ["critical", "high", "medium", "low", null] },
+          "evaluatorRan": { "type": ["boolean", "null"] },
+          "applicable": { "$ref": "#/$defs/count" },
+          "compliant": { "$ref": "#/$defs/count" },
+          "nonCompliant": { "$ref": "#/$defs/count" },
+          "skipped": { "$ref": "#/$defs/count" },
+          "skipReasons": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tierRequired", "featureDisabled", "rateLimited", "unknown"],
+            "properties": {
+              "tierRequired": { "$ref": "#/$defs/count" },
+              "featureDisabled": { "$ref": "#/$defs/count" },
+              "rateLimited": { "$ref": "#/$defs/count" },
+              "unknown": { "$ref": "#/$defs/count" }
+            }
+          },
+          "notEvaluated": { "$ref": "#/$defs/count" },
+          "failed": { "$ref": "#/$defs/optionalCount" },
+          "excludedByCap": { "$ref": "#/$defs/optionalCount" }
+        }
+      }
+    },
+    "findings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "bySeverity"],
+      "properties": {
+        "count": { "$ref": "#/$defs/count" },
+        "bySeverity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["critical", "high", "medium", "low", "unknown"],
+          "properties": {
+            "critical": { "$ref": "#/$defs/count" },
+            "high": { "$ref": "#/$defs/count" },
+            "medium": { "$ref": "#/$defs/count" },
+            "low": { "$ref": "#/$defs/count" },
+            "unknown": { "$ref": "#/$defs/count" }
+          }
+        }
+      }
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "sha256", "bytes", "records"],
+        "properties": {
+          "name": { "enum": ["DevOpsShield-SecurityScanner-Report.csv", "DevOpsShield-SecurityScanner-Report.sarif"] },
+          "sha256": { "$ref": "#/$defs/sha256" },
+          "bytes": { "$ref": "#/$defs/count" },
+          "records": { "$ref": "#/$defs/count" }
+        }
+      }
+    },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["startedUtc", "endedUtc"],
+      "properties": {
+        "startedUtc": { "type": "string", "minLength": 1 },
+        "endedUtc": { "type": "string", "minLength": 1 }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reasonCodes"],
+      "properties": {
+        "status": { "enum": ["complete", "incomplete"] },
+        "reasonCodes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "NONCE_MISSING",
+              "NONCE_INVALID",
+              "CAPPED_TIER",
+              "CAP_TRUNCATED",
+              "SYNTHETIC_ORG_ID",
+              "STAGE_FAILED",
+              "INVENTORY_INCOMPLETE",
+              "AUTH_DENIED",
+              "RATE_LIMITED",
+              "REQUEST_FAILED",
+              "NO_ASSIGNED_CONTROLS",
+              "CONTROL_NOT_EVALUATED",
+              "CONTROL_FAILED",
+              "CONTROL_SKIP_DISALLOWED",
+              "ZERO_INVENTORY",
+              "evidenceUnavailable:stages",
+              "evidenceUnavailable:policy.assignedControlIds",
+              "evidenceUnavailable:target.effectiveOrganizationId",
+              "evidenceUnavailable:target.orgIdSynthetic",
+              "evidenceUnavailable:scope.tier",
+              "evidenceUnavailable:diagnostics"
+            ]
+          }
+        }
+      },
+      "if": { "properties": { "status": { "const": "complete" } } },
+      "then": { "properties": { "reasonCodes": { "type": "array", "maxItems": 0 } } },
+      "else": { "properties": { "reasonCodes": { "type": "array", "minItems": 1 } } }
+    }
+  },
+  "$defs": {
+    "guid": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "count": { "type": "integer", "minimum": 0 },
+    "optionalCount": { "type": ["integer", "null"], "minimum": 0 }
+  }
+}

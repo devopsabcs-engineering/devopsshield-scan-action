@@ -8,6 +8,16 @@ on:
         description: Test organization login to scan (the App must be installed there).
         required: true
         type: string
+      expect:
+        description: >-
+          Expected v2 result. receipt-missing while the pinned scanner (v6.0.374) writes no receipt; switch to complete
+          after a receipt-bearing scanner release is pinned.
+        required: true
+        default: receipt-missing
+        type: choice
+        options:
+          - receipt-missing
+          - complete
 
 permissions: {}
 
@@ -44,6 +54,8 @@ jobs:
 
       - name: Run the action from this commit
         id: scan
+        # The negative leg expects the step to fail; the assertion step below checks how.
+        continue-on-error: ${{ inputs.expect == 'receipt-missing' }}
         uses: ./
         with:
           organization: ${{ inputs.organization }}
@@ -52,26 +64,45 @@ jobs:
 
       - name: Assert outputs and SARIF structure
         env:
+          EXPECT: ${{ inputs.expect }}
+          OUTCOME: ${{ steps.scan.outcome }}
+          SCAN_STATUS: ${{ steps.scan.outputs.scan-status }}
+          REASONS: ${{ steps.scan.outputs.incomplete-reasons }}
           SARIF_FILE: ${{ steps.scan.outputs.sarif-file }}
           CSV_FILE: ${{ steps.scan.outputs.csv-file }}
+          RECEIPT_FILE: ${{ steps.scan.outputs.receipt-file }}
           RESULTS_COUNT: ${{ steps.scan.outputs.results-count }}
           ERROR_COUNT: ${{ steps.scan.outputs.error-count }}
+          FINDINGS_COUNT: ${{ steps.scan.outputs.findings-count }}
+          POLICY: ${{ steps.scan.outputs.policy-conclusion }}
         run: |
           # shellcheck disable=SC2016 # JavaScript template literals, not shell expansions
           node --input-type=module -e '
             import fs from "node:fs";
-            const { SARIF_FILE, CSV_FILE, RESULTS_COUNT, ERROR_COUNT, RUNNER_TEMP } = process.env;
+            const e = process.env;
             const fail = (text) => { console.error(text); process.exit(1); };
-            if (!SARIF_FILE || !SARIF_FILE.startsWith(`${RUNNER_TEMP}/devopsshield/`)) fail("sarif-file output missing or outside RUNNER_TEMP");
-            const sarif = JSON.parse(fs.readFileSync(SARIF_FILE, "utf8").replace(/^\uFEFF/, ""));
+            if (!e.SARIF_FILE || !e.SARIF_FILE.startsWith(`${e.RUNNER_TEMP}/devopsshield/`)) fail("sarif-file output missing or outside RUNNER_TEMP");
+            const sarif = JSON.parse(fs.readFileSync(e.SARIF_FILE, "utf8").replace(/^\uFEFF/, ""));
             if (sarif.version !== "2.1.0" || !Array.isArray(sarif.runs) || sarif.runs.length < 1) fail("not SARIF 2.1.0");
+            if (e.CSV_FILE && !fs.statSync(e.CSV_FILE).isFile()) fail("csv-file output is not a file");
             const results = sarif.runs.flatMap((run) => run.results ?? []);
-            const count = Number(RESULTS_COUNT);
-            if (!(count > 0)) fail("expected seeded findings, results-count is " + RESULTS_COUNT);
-            if (results.length !== count) fail(`results-count ${count} != SARIF results ${results.length}`);
-            if (!(Number(ERROR_COUNT) >= 0)) fail("error-count missing");
-            if (CSV_FILE && !fs.statSync(CSV_FILE).isFile()) fail("csv-file output is not a file");
-            console.log(`SARIF 2.1.0 with ${count} results (${ERROR_COUNT} error).`);
+            if (e.EXPECT === "receipt-missing") {
+              if (e.OUTCOME !== "failure") fail(`expected the step to fail, outcome ${e.OUTCOME}`);
+              if (e.SCAN_STATUS !== "incomplete" || e.REASONS !== "receiptMissing") fail(`expected incomplete: receiptMissing, got ${e.SCAN_STATUS}: ${e.REASONS}`);
+              if (e.RECEIPT_FILE || e.RESULTS_COUNT || e.ERROR_COUNT || e.FINDINGS_COUNT) fail("counts or receipt reported for an unverified scan");
+              if (e.POLICY !== "not-evaluated") fail(`policy-conclusion ${e.POLICY}`);
+              console.log(`Negative leg: incomplete (receiptMissing), ${results.length} unverified SARIF results withheld.`);
+            } else {
+              if (e.OUTCOME !== "success" || e.SCAN_STATUS !== "complete" || e.REASONS !== "") fail(`expected complete, got ${e.OUTCOME} ${e.SCAN_STATUS}: ${e.REASONS}`);
+              if (!e.RECEIPT_FILE || !fs.statSync(e.RECEIPT_FILE).isFile()) fail("receipt-file output missing");
+              const count = Number(e.RESULTS_COUNT);
+              if (!(count > 0)) fail("expected seeded findings, results-count is " + e.RESULTS_COUNT);
+              if (results.length !== count) fail(`results-count ${count} != SARIF results ${results.length}`);
+              if (Number(e.FINDINGS_COUNT) !== count) fail(`findings-count ${e.FINDINGS_COUNT} != results-count ${count}`);
+              if (!(Number(e.ERROR_COUNT) >= 0)) fail("error-count missing");
+              if (e.POLICY !== "pass") fail(`policy-conclusion ${e.POLICY} with the default fail-on-severity none`);
+              console.log(`Positive leg: complete, ${count} results (${e.ERROR_COUNT} error).`);
+            }
           '
 
       - name: Assert the main step left no owned container

@@ -5,7 +5,7 @@ import { STATE_OWNER, STATE_PRIVATE_DIR } from '../../src/core-api';
 import { defaultMainDeps, runAction } from '../../src/main';
 import { message, PERMISSIONS_URL } from '../../src/messages';
 import { DEFAULT_PINS } from '../../src/pins';
-import { CSV_NAME, OWNER_LABEL, SARIF_NAME, secretForms } from '../../src/vendor/scanner-core/src';
+import { CSV_NAME, OWNER_LABEL, RECEIPT_NAME, SARIF_NAME, secretForms } from '../../src/vendor/scanner-core/src';
 import {
   exited,
   hostDirFromArgs,
@@ -18,6 +18,7 @@ import {
   writeReports,
 } from '../../src/vendor/scanner-core/tests/support/fakes';
 import { DOCKER_PATH, FakeCore, GITHUB_COMMAND, IDS, type MainHarness, mainHarness } from '../support/harness';
+import { NONCE, writeScan } from '../support/receipts';
 
 const [OWNER, REPORT_ID] = IDS;
 
@@ -28,6 +29,7 @@ function assertNoLeak(h: MainHarness): void {
   assert.ok(!text.includes('task.setvariable'), 'child output leaked to the job log');
   for (const call of h.runner.calls) {
     assert.ok(!call.args.some((arg) => arg.includes(TOKEN)), 'token in docker argv');
+    assert.ok(!call.args.some((arg) => arg.includes(NONCE)), 'nonce in docker argv');
   }
 }
 
@@ -66,7 +68,7 @@ describe('runAction', () => {
     await runAction(h.deps);
 
     assert.deepEqual(h.core.failures, []);
-    assert.deepEqual(h.core.secrets, secretForms(TOKEN));
+    assert.deepEqual(h.core.secrets, [...secretForms(TOKEN), NONCE]);
     assert.equal(h.core.secrets[0], TOKEN);
     assert.equal(listeners, 2);
     assert.equal(h.signals.listenerCount('SIGINT') + h.signals.listenerCount('SIGTERM'), 0);
@@ -82,17 +84,29 @@ describe('runAction', () => {
     assert.ok(run.args.includes(`${OWNER_LABEL}=${OWNER}`));
     const typeIndex = run.args.indexOf('dosType=GitHub');
     assert.ok(typeIndex > 0 && run.args[typeIndex - 1] === '-e');
-    assert.deepEqual(run.options.secretEnv, { dosPatToken: TOKEN, dosOrganizationName: 'contoso' });
+    assert.deepEqual(run.options.secretEnv, { dosPatToken: TOKEN, dosOrganizationName: 'contoso', dosRunNonce: NONCE });
+    const nonceIndex = run.args.indexOf('dosRunNonce');
+    assert.ok(nonceIndex > 0 && run.args[nonceIndex - 1] === '-e' && nonceIndex < run.args.length - 1);
     assert.deepEqual(h.core.state, { [STATE_OWNER]: OWNER, [STATE_PRIVATE_DIR]: privateDir });
 
     const reportDir = path.join(h.runnerTemp, 'devopsshield', REPORT_ID);
     assert.deepEqual(h.core.outputs, {
+      'scan-status': 'complete',
+      'incomplete-reasons': '',
       'sarif-file': path.join(reportDir, SARIF_NAME),
       'csv-file': path.join(reportDir, CSV_NAME),
+      'receipt-file': path.join(reportDir, RECEIPT_NAME),
+      'code-scanning-sarif-file': '',
       'results-count': 2,
       'error-count': 1,
+      'findings-count': 2,
+      'critical-count': 0,
+      'high-count': 1,
+      'medium-count': 1,
+      'low-count': 0,
+      'policy-conclusion': 'pass',
     });
-    assert.deepEqual(fs.readdirSync(reportDir).sort(), [CSV_NAME, SARIF_NAME].sort());
+    assert.deepEqual(fs.readdirSync(reportDir).sort(), [CSV_NAME, RECEIPT_NAME, SARIF_NAME].sort());
     const sarif = fs.readFileSync(path.join(reportDir, SARIF_NAME), 'utf8');
     assert.ok(!sarif.includes('toolExecutionNotifications'));
     assert.ok(!sarif.includes('- Logs:'));
@@ -101,9 +115,12 @@ describe('runAction', () => {
 
     assert.ok(h.core.infos.includes(message('ImageSelected', DEFAULT_PINS.linux ?? '')));
     assert.ok(h.core.infos.includes(message('SarifFieldsRedacted', 3)));
-    assert.ok(h.core.infos.includes(message('ObservationsSummary', 2, 1, 1, 0)));
+    assert.ok(h.core.infos.includes(message('VerifiedScanSummary', 2, 0, 1, 1, 0, 0)));
+    assert.ok(h.core.infos.includes(message('ScanVerification', 'complete', '')));
     assert.equal(h.summaries.length, 1);
     const [summary] = h.summaries;
+    assert.ok(summary.includes('Scan status: **complete**'));
+    assert.ok(summary.includes('| high | 1 |'));
     assert.ok(summary.includes('| error | 1 |'));
     assert.ok(summary.includes('| warning | 1 |'));
     assert.ok(summary.includes('| **total** | **2** |'));
@@ -116,7 +133,7 @@ describe('runAction', () => {
   it('sets an empty csv-file output when the scanner wrote no CSV', async () => {
     const h = mainHarness(root);
     h.runner.onRun = (call) => {
-      writeReports(hostDirFromArgs(call.args), sarifDocument([]), null);
+      writeScan(hostDirFromArgs(call.args), { results: [], csv: null, logs: false });
       return Promise.resolve(ok());
     };
     await runAction(h.deps);
@@ -356,6 +373,7 @@ describe('runAction', () => {
     assert.equal(deps.env, process.env);
     assert.equal(deps.signals, process);
     assert.match(deps.newId(), /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    assert.match(deps.newNonce(), /^[A-Za-z0-9_-]{43}$/);
     assert.ok(deps.createRunner(DOCKER_PATH));
     assert.equal(deps.findDocker(''), undefined);
     await deps.clock.sleep(1);

@@ -10,8 +10,8 @@ import {
   INJECTED_TEXT,
   ok,
   TOKEN,
-  writeReports,
 } from '../../src/vendor/scanner-core/tests/support/fakes';
+import { NONCE, writeScan } from './receipts';
 
 /** GitHub workflow commands a hostile scanner could print. */
 export const GITHUB_COMMAND = '::set-output name=injected::pwned';
@@ -104,6 +104,7 @@ export function mainHarness(root: string, inputs: Record<string, string> = {}, e
       },
       findDocker: () => DOCKER_PATH,
       newId: () => IDS[next++ % IDS.length],
+      newNonce: () => NONCE,
       signals,
       writeSummary: (markdown) => {
         summaries.push(markdown);
@@ -118,9 +119,9 @@ export function mainHarness(root: string, inputs: Record<string, string> = {}, e
     runnerTemp,
     createdRunners: 0,
   };
-  // Successful scanner: writes reports into the mounted directory and emits hostile output.
+  // Successful receipt-bearing scanner: binds its receipt to the nonce it received and emits hostile output.
   runner.onRun = (call) => {
-    writeReports(hostDirFromArgs(call.args));
+    writeScan(hostDirFromArgs(call.args), { nonce: call.options.secretEnv?.dosRunNonce ?? null });
     return Promise.resolve(ok(`${INJECTED_TEXT}\n${GITHUB_COMMAND}\n${call.options.secretEnv?.dosPatToken ?? ''}`));
   };
   return h;

@@ -30,6 +30,7 @@ describe('vendored scanner-core', () => {
     assert.equal(lock.schema, 'devopsshield.vendor-lock/v1');
     assert.equal(lock.sourceRepository, 'https://github.com/devopsabcs-engineering/devopsshield-scanner-extension');
     assert.match(String(lock.sourceCommit), /^[0-9a-f]{40}$/);
+    assert.match(String(lock.sourceTree), /^[0-9a-f]{40}$/);
     assert.equal(lock.vendorPath, 'src/vendor/scanner-core');
     const expected = lock.files as Record<string, string>;
     const vendorDir = path.join(ROOT, 'src', 'vendor', 'scanner-core');
@@ -38,6 +39,13 @@ describe('vendored scanner-core', () => {
       const digest = createHash('sha256').update(fs.readFileSync(path.join(vendorDir, ...name.split('/')))).digest('hex');
       assert.equal(digest, hash, `${name} differs from ${String(lock.sourceCommit)}`);
     }
+  });
+
+  // Replaces the vendored schema test, whose path assumes the scanner-core package layout (skipped in npm test).
+  it('carries the producer receipt schema byte for byte', () => {
+    const file = path.join(ROOT, 'src', 'vendor', 'scanner-core', 'src', 'schemas', 'scan-receipt.v1.schema.json');
+    const lf = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+    assert.equal(createHash('sha256').update(lf, 'utf8').digest('hex'), '02fdb76fb9c2e7ee8c69b644cefdad94287da4a8dd6c81071e22cb665f3a0e37');
   });
 });
 
@@ -61,11 +69,37 @@ describe('action.yml', () => {
     const action = readYaml('action.yml');
     assert.deepEqual(action.runs, { using: 'node24', main: 'dist/index.js', post: 'dist/cleanup.js', 'post-if': 'always()' });
     const inputs = action.inputs as Record<string, Record<string, unknown>>;
-    assert.deepEqual(Object.keys(inputs), ['organization', 'token', 'timeout-minutes', 'image-digest']);
+    assert.deepEqual(Object.keys(inputs), [
+      'organization',
+      'token',
+      'timeout-minutes',
+      'image-digest',
+      'fail-on-severity',
+      'require-receipt',
+      'code-scanning-sarif',
+    ]);
     assert.equal(inputs.organization.required, true);
     assert.equal(inputs.token.required, true);
     assert.equal(inputs['timeout-minutes'].default, '60');
-    assert.deepEqual(Object.keys(action.outputs as object), ['sarif-file', 'csv-file', 'results-count', 'error-count']);
+    assert.equal(inputs['fail-on-severity'].default, 'none');
+    assert.equal(inputs['require-receipt'].default, 'true');
+    assert.equal(inputs['code-scanning-sarif'].default, 'false');
+    assert.deepEqual(Object.keys(action.outputs as object), [
+      'sarif-file',
+      'csv-file',
+      'results-count',
+      'error-count',
+      'scan-status',
+      'incomplete-reasons',
+      'receipt-file',
+      'findings-count',
+      'critical-count',
+      'high-count',
+      'medium-count',
+      'low-count',
+      'policy-conclusion',
+      'code-scanning-sarif-file',
+    ]);
   });
 });
 

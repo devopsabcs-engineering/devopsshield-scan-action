@@ -10,6 +10,8 @@ const REPOSITORY = 'https://github.com/devopsabcs-engineering/devopsshield-scann
 const SOURCE_PATH = 'packages/scanner-core';
 const VENDOR_PATH = 'src/vendor/scanner-core';
 const DIRECTORIES = ['src', 'tests'];
+// receipt.ts imports the vendored receipt schema; its README records the schema provenance.
+const EXTENSIONS = ['.ts', '.json', '.md'];
 const root = path.resolve(import.meta.dirname, '..');
 const vendorDir = path.join(root, ...VENDOR_PATH.split('/'));
 
@@ -24,7 +26,7 @@ const names = git('ls-tree', '-r', '--name-only', values.commit, '--', ...DIRECT
   .toString('utf8')
   .trim()
   .split('\n')
-  .filter((name) => name.endsWith('.ts'))
+  .filter((name) => EXTENSIONS.some((extension) => name.endsWith(extension)))
   .sort();
 
 fs.rmSync(vendorDir, { recursive: true, force: true });
@@ -43,6 +45,7 @@ const lock = {
   schema: 'devopsshield.vendor-lock/v1',
   sourceRepository: REPOSITORY,
   sourceCommit: values.commit,
+  sourceTree: git('rev-parse', `${values.commit}:${SOURCE_PATH}`).toString('utf8').trim(),
   sourcePath: SOURCE_PATH,
   vendorPath: VENDOR_PATH,
   files,

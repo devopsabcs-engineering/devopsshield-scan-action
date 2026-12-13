@@ -90,17 +90,43 @@ describe('messages and summary', () => {
     assert.equal(message('NoSuchKey', 1, 'b'), 'NoSuchKey: 1, b');
   });
 
-  it('renders counts, scanner identity and the observation disclaimer', () => {
+  it('renders verified severity counts, policy and scanner identity for a complete scan', () => {
     const markdown = renderSummary({
       organization: 'contoso',
       image: 'docker.io/devopsshield/devopsshield@sha256:abc',
       scannerVersion: '6.0.374',
+      status: 'complete',
+      reasons: [],
       counts: { total: 6, error: 3, warning: 2, note: 1 },
+      severity: { total: 6, critical: 1, high: 2, medium: 2, low: 1, unknown: 0 },
+      policy: { threshold: 'high', failed: true, matching: 3 },
+      codeScanningResults: 0,
     });
-    for (const line of ['| error | 3 |', '| warning | 2 |', '| note | 1 |', '| **total** | **6** |', 'Scanner version: 6.0.374', 'Observation mode.']) {
+    for (const line of [
+      'Scan status: **complete**',
+      '| critical | 1 |',
+      '| **total** | **6** |',
+      '| error | 3 |',
+      '`fail-on-severity: high` **failed** (3 findings',
+      'Code-scanning SARIF: 0 results',
+      'Coverage verified by the scan receipt.',
+      'Scanner version: 6.0.374',
+    ]) {
       assert.ok(markdown.includes(line), line);
     }
     assert.ok(markdown.includes('docs/permissions.md'));
+    assert.ok(!markdown.includes('Observation mode'));
+  });
+
+  it('lists reasons without counts for an incomplete scan, capping the list', () => {
+    const reasons = Array.from({ length: 52 }, (_, i) => `reason${i}`);
+    const markdown = renderSummary({ organization: 'contoso', image: 'i', scannerVersion: 'v', status: 'invalid', reasons });
+    assert.ok(markdown.includes('Scan status: **invalid**'));
+    assert.ok(markdown.includes('* `reason49`'));
+    assert.ok(!markdown.includes('reason50'));
+    assert.ok(markdown.includes('* ... 2 more'));
+    assert.ok(markdown.includes('Counts are not reported'));
+    assert.ok(!markdown.includes('| Level |'));
   });
 });
 

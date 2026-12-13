@@ -23,7 +23,21 @@ const TEMPLATES: Record<string, string> = {
   ReportCsvInvalid: 'The CSV report contains JSON instead of CSV. No reports were written.',
   ReportContainsSecret: 'A report contains the supplied token. No reports were written.',
   PublishVerificationFailed: 'The copied report did not match the validated bytes. No reports were written.',
+  SeverityThresholdInvalid: "Input fail-on-severity must be one of none, low, medium, high or critical (got '%s').",
   // action keys
+  BooleanInputInvalid: 'Input %s must be true or false.',
+  ReceiptMissing:
+    'The scanner wrote no DevOpsShield-SecurityScanner-Receipt.json. The pinned v6.0.374 scanner predates scan receipts; v2 needs a receipt-bearing scanner release.',
+  ReceiptMissingObservation: 'The scanner wrote no scan receipt and require-receipt is false: reporting unverified observations (scan-status incomplete).',
+  ScanVerification: 'Scan status: %s%s',
+  ScanIncomplete: 'Scan incomplete (status %s): %s. Counts are not reported because the scan coverage could not be verified.',
+  VerifiedScanSummary: 'DevOps Shield verified scan: %s findings (%s critical, %s high, %s medium, %s low, %s unknown).',
+  SeverityGateFailed: 'Policy failed: %s findings at or above fail-on-severity %s.',
+  SeverityGateNeedsReceipt: 'fail-on-severity %s needs a verified scan receipt; the scanner wrote none.',
+  CodeScanningWritten: 'Code-scanning SARIF written with %s results that have a real file location (%s posture results excluded).',
+  CodeScanningSkipped: 'No code-scanning SARIF was written because the scan is not complete.',
+  CodeScanningOutOfScope:
+    'No code-scanning SARIF was written: GITHUB_REPOSITORY must belong to the scanned organization, and GITHUB_SHA and GITHUB_WORKSPACE must be set.',
   TokenMissing: 'Input token is required. The Actions GITHUB_TOKEN cannot read organization settings; use a GitHub App installation token or a fine-grained personal access token.',
   OrganizationInvalid: 'Input organization must be a GitHub organization login (letters, digits and hyphens, no leading or trailing hyphen, at most 39 characters).',
   TimeoutInvalid: 'Input timeout-minutes must be a whole number from 1 to 360.',

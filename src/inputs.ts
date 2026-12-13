@@ -1,4 +1,4 @@
-import { isPinnedReference, TaskError } from './vendor/scanner-core/src';
+import { isPinnedReference, type SeverityThreshold, TaskError } from './vendor/scanner-core/src';
 
 const DEFAULT_TIMEOUT_MINUTES = 60;
 export const MAX_TIMEOUT_MINUTES = 360;
@@ -36,6 +36,31 @@ export function parseImageDigest(raw: string): string | undefined {
     throw new TaskError('ImageOverrideInvalid');
   }
   return value;
+}
+
+const SEVERITY_THRESHOLDS: readonly SeverityThreshold[] = ['none', 'low', 'medium', 'high', 'critical'];
+
+export function parseSeverityThreshold(raw: string): SeverityThreshold {
+  const value = raw.trim().toLowerCase();
+  if (value === '') {
+    return 'none';
+  }
+  if (!(SEVERITY_THRESHOLDS as readonly string[]).includes(value)) {
+    throw new TaskError('SeverityThresholdInvalid', [raw.trim().slice(0, 20)]);
+  }
+  return value as SeverityThreshold;
+}
+
+/** Parses a boolean input the way the runner documents (`true`/`false`, any case); empty takes the default. */
+export function parseBooleanInput(name: string, raw: string, defaultValue: boolean): boolean {
+  const value = raw.trim().toLowerCase();
+  if (value === '') {
+    return defaultValue;
+  }
+  if (value !== 'true' && value !== 'false') {
+    throw new TaskError('BooleanInputInvalid', [name]);
+  }
+  return value === 'true';
 }
 
 /** The v6 scanner hard-codes api.github.com, so GitHub Enterprise Server and GHE.com hosts cannot be scanned. */

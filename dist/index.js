@@ -1072,14 +1072,14 @@ var require_util = __commonJS({
         }
         const port = url.port != null ? url.port : url.protocol === "https:" ? 443 : 80;
         let origin = url.origin != null ? url.origin : `${url.protocol || ""}//${url.hostname || ""}:${port}`;
-        let path9 = url.path != null ? url.path : `${url.pathname || ""}${url.search || ""}`;
+        let path11 = url.path != null ? url.path : `${url.pathname || ""}${url.search || ""}`;
         if (origin[origin.length - 1] === "/") {
           origin = origin.slice(0, origin.length - 1);
         }
-        if (path9 && path9[0] !== "/") {
-          path9 = `/${path9}`;
+        if (path11 && path11[0] !== "/") {
+          path11 = `/${path11}`;
         }
-        return new URL(`${origin}${path9}`);
+        return new URL(`${origin}${path11}`);
       }
       if (!isHttpOrHttpsPrefixed(url.origin || url.protocol)) {
         throw new InvalidArgumentError("Invalid URL protocol: the URL must start with `http:` or `https:`.");
@@ -1530,39 +1530,39 @@ var require_diagnostics = __commonJS({
       });
       diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
         const {
-          request: { method, path: path9, origin }
+          request: { method, path: path11, origin }
         } = evt;
-        debuglog("sending request to %s %s/%s", method, origin, path9);
+        debuglog("sending request to %s %s/%s", method, origin, path11);
       });
       diagnosticsChannel.channel("undici:request:headers").subscribe((evt) => {
         const {
-          request: { method, path: path9, origin },
+          request: { method, path: path11, origin },
           response: { statusCode }
         } = evt;
         debuglog(
           "received response to %s %s/%s - HTTP %d",
           method,
           origin,
-          path9,
+          path11,
           statusCode
         );
       });
       diagnosticsChannel.channel("undici:request:trailers").subscribe((evt) => {
         const {
-          request: { method, path: path9, origin }
+          request: { method, path: path11, origin }
         } = evt;
-        debuglog("trailers received from %s %s/%s", method, origin, path9);
+        debuglog("trailers received from %s %s/%s", method, origin, path11);
       });
       diagnosticsChannel.channel("undici:request:error").subscribe((evt) => {
         const {
-          request: { method, path: path9, origin },
+          request: { method, path: path11, origin },
           error: error2
         } = evt;
         debuglog(
           "request to %s %s/%s errored - %s",
           method,
           origin,
-          path9,
+          path11,
           error2.message
         );
       });
@@ -1611,9 +1611,9 @@ var require_diagnostics = __commonJS({
         });
         diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
           const {
-            request: { method, path: path9, origin }
+            request: { method, path: path11, origin }
           } = evt;
-          debuglog("sending request to %s %s/%s", method, origin, path9);
+          debuglog("sending request to %s %s/%s", method, origin, path11);
         });
       }
       diagnosticsChannel.channel("undici:websocket:open").subscribe((evt) => {
@@ -1676,7 +1676,7 @@ var require_request = __commonJS({
     var kHandler = /* @__PURE__ */ Symbol("handler");
     var Request = class {
       constructor(origin, {
-        path: path9,
+        path: path11,
         method,
         body,
         headers,
@@ -1691,11 +1691,11 @@ var require_request = __commonJS({
         expectContinue,
         servername
       }, handler) {
-        if (typeof path9 !== "string") {
+        if (typeof path11 !== "string") {
           throw new InvalidArgumentError("path must be a string");
-        } else if (path9[0] !== "/" && !(path9.startsWith("http://") || path9.startsWith("https://")) && method !== "CONNECT") {
+        } else if (path11[0] !== "/" && !(path11.startsWith("http://") || path11.startsWith("https://")) && method !== "CONNECT") {
           throw new InvalidArgumentError("path must be an absolute URL or start with a slash");
-        } else if (invalidPathRegex.test(path9)) {
+        } else if (invalidPathRegex.test(path11)) {
           throw new InvalidArgumentError("invalid request path");
         }
         if (typeof method !== "string") {
@@ -1761,7 +1761,7 @@ var require_request = __commonJS({
         this.completed = false;
         this.aborted = false;
         this.upgrade = upgrade || null;
-        this.path = query ? buildURL(path9, query) : path9;
+        this.path = query ? buildURL(path11, query) : path11;
         this.origin = origin;
         this.idempotent = idempotent == null ? method === "HEAD" || method === "GET" : idempotent;
         this.blocking = blocking == null ? false : blocking;
@@ -5783,7 +5783,7 @@ var require_client_h1 = __commonJS({
       kResume,
       kHTTPContext
     } = require_symbols();
-    var constants5 = require_constants2();
+    var constants6 = require_constants2();
     var EMPTY_BUF = Buffer.alloc(0);
     var FastBuffer = Buffer[Symbol.species];
     var addListener = util.addListener;
@@ -5858,7 +5858,7 @@ var require_client_h1 = __commonJS({
       constructor(client, socket, { exports: exports3 }) {
         assert(Number.isFinite(client[kMaxHeadersSize]) && client[kMaxHeadersSize] > 0);
         this.llhttp = exports3;
-        this.ptr = this.llhttp.llhttp_alloc(constants5.TYPE.RESPONSE);
+        this.ptr = this.llhttp.llhttp_alloc(constants6.TYPE.RESPONSE);
         this.client = client;
         this.socket = socket;
         this.timeout = null;
@@ -5953,11 +5953,11 @@ var require_client_h1 = __commonJS({
             currentBufferRef = null;
           }
           const offset = llhttp.llhttp_get_error_pos(this.ptr) - currentBufferPtr;
-          if (ret !== constants5.ERROR.OK) {
+          if (ret !== constants6.ERROR.OK) {
             const body = data.subarray(offset);
-            if (ret === constants5.ERROR.PAUSED_UPGRADE) {
+            if (ret === constants6.ERROR.PAUSED_UPGRADE) {
               this.onUpgrade(body);
-            } else if (ret === constants5.ERROR.PAUSED) {
+            } else if (ret === constants6.ERROR.PAUSED) {
               this.paused = true;
               socket.unshift(body);
             } else {
@@ -5992,10 +5992,10 @@ var require_client_h1 = __commonJS({
         } finally {
           currentParser = null;
         }
-        if (ret === constants5.ERROR.OK) {
+        if (ret === constants6.ERROR.OK) {
           return null;
         }
-        if (ret === constants5.ERROR.PAUSED || ret === constants5.ERROR.PAUSED_UPGRADE) {
+        if (ret === constants6.ERROR.PAUSED || ret === constants6.ERROR.PAUSED_UPGRADE) {
           this.paused = true;
           return null;
         }
@@ -6012,7 +6012,7 @@ var require_client_h1 = __commonJS({
           const len = new Uint8Array(llhttp.memory.buffer, ptr).indexOf(0);
           message2 = "Response does not match the HTTP/1.1 protocol (" + Buffer.from(llhttp.memory.buffer, ptr, len).toString() + ")";
         }
-        return new HTTPParserError(message2, constants5.ERROR[ret], data);
+        return new HTTPParserError(message2, constants6.ERROR[ret], data);
       }
       destroy() {
         assert(this.ptr != null);
@@ -6192,7 +6192,7 @@ var require_client_h1 = __commonJS({
           socket[kBlocking] = false;
           client[kResume]();
         }
-        return pause ? constants5.ERROR.PAUSED : 0;
+        return pause ? constants6.ERROR.PAUSED : 0;
       }
       onBody(buf) {
         const { client, socket, statusCode, maxResponseSize } = this;
@@ -6214,7 +6214,7 @@ var require_client_h1 = __commonJS({
         }
         this.bytesRead += buf.length;
         if (request.onData(buf) === false) {
-          return constants5.ERROR.PAUSED;
+          return constants6.ERROR.PAUSED;
         }
       }
       onMessageComplete() {
@@ -6250,13 +6250,13 @@ var require_client_h1 = __commonJS({
         if (socket[kWriting]) {
           assert(client[kRunning] === 0);
           util.destroy(socket, new InformationalError("reset"));
-          return constants5.ERROR.PAUSED;
+          return constants6.ERROR.PAUSED;
         } else if (!shouldKeepAlive) {
           util.destroy(socket, new InformationalError("reset"));
-          return constants5.ERROR.PAUSED;
+          return constants6.ERROR.PAUSED;
         } else if (socket[kReset] && client[kRunning] === 0) {
           util.destroy(socket, new InformationalError("reset"));
-          return constants5.ERROR.PAUSED;
+          return constants6.ERROR.PAUSED;
         } else if (client[kPipelining] == null || client[kPipelining] === 1) {
           setImmediate(() => client[kResume]());
         } else {
@@ -6466,7 +6466,7 @@ var require_client_h1 = __commonJS({
       return method !== "GET" && method !== "HEAD" && method !== "OPTIONS" && method !== "TRACE" && method !== "CONNECT";
     }
     function writeH1(client, request) {
-      const { method, path: path9, host, upgrade, blocking, reset } = request;
+      const { method, path: path11, host, upgrade, blocking, reset } = request;
       let { body, headers, contentLength } = request;
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH" || method === "QUERY" || method === "PROPFIND" || method === "PROPPATCH";
       if (util.isFormDataLike(body)) {
@@ -6547,7 +6547,7 @@ var require_client_h1 = __commonJS({
       if (blocking) {
         socket[kBlocking] = true;
       }
-      let header = `${method} ${path9} HTTP/1.1\r
+      let header = `${method} ${path11} HTTP/1.1\r
 `;
       if (typeof host === "string") {
         header += `host: ${host}\r
@@ -7076,7 +7076,7 @@ var require_client_h2 = __commonJS({
     }
     function writeH2(client, request) {
       const session = client[kHTTP2Session];
-      const { method, path: path9, host, upgrade, expectContinue, signal, headers: reqHeaders } = request;
+      const { method, path: path11, host, upgrade, expectContinue, signal, headers: reqHeaders } = request;
       let { body } = request;
       if (upgrade) {
         util.errorRequest(client, request, new Error("Upgrade not supported for H2"));
@@ -7173,7 +7173,7 @@ var require_client_h2 = __commonJS({
         });
         return true;
       }
-      headers[HTTP2_HEADER_PATH] = path9;
+      headers[HTTP2_HEADER_PATH] = path11;
       headers[HTTP2_HEADER_SCHEME] = "https";
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH";
       if (body && typeof body.read === "function") {
@@ -7526,10 +7526,10 @@ var require_redirect_handler = __commonJS({
           return this.handler.onHeaders(statusCode, headers, resume, statusText);
         }
         const { origin, pathname, search } = util.parseURL(new URL(this.location, this.opts.origin && new URL(this.opts.path, this.opts.origin)));
-        const path9 = search ? `${pathname}${search}` : pathname;
+        const path11 = search ? `${pathname}${search}` : pathname;
         const crossOrigin = !this.opts.origin || new URL(this.opts.origin).origin !== origin;
         this.opts.headers = cleanRequestHeaders(this.opts.headers, statusCode === 303, crossOrigin);
-        this.opts.path = path9;
+        this.opts.path = path11;
         if (crossOrigin && this.opts.servername != null) {
           this.opts.servername = null;
         }
@@ -8771,10 +8771,10 @@ var require_proxy_agent = __commonJS({
         };
         const {
           origin,
-          path: path9 = "/",
+          path: path11 = "/",
           headers = {}
         } = opts;
-        opts.path = origin + path9;
+        opts.path = origin + path11;
         if (!("host" in headers) && !("Host" in headers)) {
           const { host } = new URL2(origin);
           headers.host = host;
@@ -10756,20 +10756,20 @@ var require_mock_utils = __commonJS({
       }
       return true;
     }
-    function safeUrl(path9) {
-      if (typeof path9 !== "string") {
-        return path9;
+    function safeUrl(path11) {
+      if (typeof path11 !== "string") {
+        return path11;
       }
-      const pathSegments = path9.split("?");
+      const pathSegments = path11.split("?");
       if (pathSegments.length !== 2) {
-        return path9;
+        return path11;
       }
       const qp = new URLSearchParams(pathSegments.pop());
       qp.sort();
       return [...pathSegments, qp.toString()].join("?");
     }
-    function matchKey(mockDispatch2, { path: path9, method, body, headers }) {
-      const pathMatch = matchValue(mockDispatch2.path, path9);
+    function matchKey(mockDispatch2, { path: path11, method, body, headers }) {
+      const pathMatch = matchValue(mockDispatch2.path, path11);
       const methodMatch = matchValue(mockDispatch2.method, method);
       const bodyMatch = typeof mockDispatch2.body !== "undefined" ? matchValue(mockDispatch2.body, body) : true;
       const headersMatch = matchHeaders(mockDispatch2, headers);
@@ -10791,7 +10791,7 @@ var require_mock_utils = __commonJS({
     function getMockDispatch(mockDispatches, key) {
       const basePath = key.query ? buildURL(key.path, key.query) : key.path;
       const resolvedPath = typeof basePath === "string" ? safeUrl(basePath) : basePath;
-      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path9 }) => matchValue(safeUrl(path9), resolvedPath));
+      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path11 }) => matchValue(safeUrl(path11), resolvedPath));
       if (matchedMockDispatches.length === 0) {
         throw new MockNotMatchedError(`Mock dispatch not matched for path '${resolvedPath}'`);
       }
@@ -10829,9 +10829,9 @@ var require_mock_utils = __commonJS({
       }
     }
     function buildKey(opts) {
-      const { path: path9, method, body, headers, query } = opts;
+      const { path: path11, method, body, headers, query } = opts;
       return {
-        path: path9,
+        path: path11,
         method,
         body,
         headers,
@@ -11294,10 +11294,10 @@ var require_pending_interceptors_formatter = __commonJS({
       }
       format(pendingInterceptors) {
         const withPrettyHeaders = pendingInterceptors.map(
-          ({ method, path: path9, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
+          ({ method, path: path11, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
             Method: method,
             Origin: origin,
-            Path: path9,
+            Path: path11,
             "Status code": statusCode,
             Persistent: persist ? PERSISTENT : NOT_PERSISTENT,
             Invocations: timesInvoked,
@@ -16185,9 +16185,9 @@ var require_util6 = __commonJS({
         }
       }
     }
-    function validateCookiePath(path9) {
-      for (let i = 0; i < path9.length; ++i) {
-        const code = path9.charCodeAt(i);
+    function validateCookiePath(path11) {
+      for (let i = 0; i < path11.length; ++i) {
+        const code = path11.charCodeAt(i);
         if (code < 32 || // exclude CTLs (0-31)
         code > 126 || // exclude DEL and non-ascii
         code === 59) {
@@ -19119,11 +19119,11 @@ var require_undici = __commonJS({
           if (typeof opts.path !== "string") {
             throw new InvalidArgumentError("invalid opts.path");
           }
-          let path9 = opts.path;
+          let path11 = opts.path;
           if (!opts.path.startsWith("/")) {
-            path9 = `/${path9}`;
+            path11 = `/${path11}`;
           }
-          url = new URL(util.parseOrigin(url).origin + path9);
+          url = new URL(util.parseOrigin(url).origin + path11);
         } else {
           if (!opts) {
             opts = typeof url === "object" ? url : {};
@@ -21468,9 +21468,9 @@ function getIDToken(aud) {
 }
 
 // src/main.ts
-var import_node_crypto2 = require("node:crypto");
-var fs5 = __toESM(require("node:fs"));
-var path8 = __toESM(require("node:path"));
+var import_node_crypto5 = require("node:crypto");
+var fs8 = __toESM(require("node:fs"));
+var path10 = __toESM(require("node:path"));
 
 // src/vendor/scanner-core/src/docker.ts
 var import_node_child_process = require("node:child_process");
@@ -21618,7 +21618,7 @@ var CliDockerRunner = class {
       let timer;
       let exitFallback;
       let removeAbortListener = () => void 0;
-      const finish = (code, spawnError) => {
+      const finish2 = (code, spawnError) => {
         if (settled) {
           return;
         }
@@ -21630,7 +21630,7 @@ var CliDockerRunner = class {
       };
       if (options.signal?.aborted) {
         aborted = true;
-        finish(null);
+        finish2(null);
         return;
       }
       let started;
@@ -21642,15 +21642,15 @@ var CliDockerRunner = class {
           shell: false
         });
       } catch (error2) {
-        finish(null, error2.code ?? "SPAWN_FAILED");
+        finish2(null, error2.code ?? "SPAWN_FAILED");
         return;
       }
       started.stdout?.on("data", (chunk) => tail.push(chunk));
       started.stderr?.on("data", (chunk) => tail.push(chunk));
-      started.on("error", (error2) => finish(null, error2.code ?? "SPAWN_FAILED"));
-      started.on("close", (code) => finish(code));
+      started.on("error", (error2) => finish2(null, error2.code ?? "SPAWN_FAILED"));
+      started.on("close", (code) => finish2(code));
       started.on("exit", (code) => {
-        exitFallback = setTimeout(() => finish(code), 1e3);
+        exitFallback = setTimeout(() => finish2(code), 1e3);
       });
       const onAbort = () => {
         aborted = true;
@@ -22123,6 +22123,807 @@ function writePublishFolder(stagingRoot, id, files) {
   return destination;
 }
 
+// src/vendor/scanner-core/src/receipt.ts
+var import_node_crypto2 = require("node:crypto");
+var fs4 = __toESM(require("node:fs"));
+
+// src/vendor/scanner-core/src/schemas/scan-receipt.v1.schema.json
+var scan_receipt_v1_schema_default = {
+  $schema: "https://json-schema.org/draft/2020-12/schema",
+  $id: "urn:devopsshield:scan-receipt:v1",
+  title: "DevOps Shield scan receipt v1",
+  description: "Coverage receipt written last by a headless DevOps Shield scan (DevOpsShield-SecurityScanner-Receipt.json). Facts plus the producer's own verdict; consumers apply their own fail-closed rules. See docs/SCAN_RECEIPT.md.",
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "schema",
+    "nonce",
+    "assessmentId",
+    "producer",
+    "provider",
+    "target",
+    "scope",
+    "policy",
+    "stages",
+    "inventory",
+    "controls",
+    "findings",
+    "reports",
+    "timing",
+    "verdict"
+  ],
+  properties: {
+    schema: { const: "devopsshield.scan-receipt/v1" },
+    nonce: { type: ["string", "null"], pattern: "^[A-Za-z0-9_-]{32,128}$" },
+    assessmentId: { $ref: "#/$defs/guid" },
+    producer: {
+      type: "object",
+      additionalProperties: false,
+      required: ["product", "version", "sourceSha", "imageDigest", "platform"],
+      properties: {
+        product: { const: "DevOps Shield" },
+        version: { type: ["string", "null"], minLength: 1 },
+        sourceSha: { type: ["string", "null"], pattern: "^[0-9a-f]{40}$" },
+        imageDigest: { type: ["string", "null"], pattern: "^sha256:[0-9a-f]{64}$" },
+        platform: { type: "string", pattern: "^[a-z0-9]+/[a-z0-9]+$" }
+      }
+    },
+    provider: { enum: ["AzureDevOps", "GitHub", "GitLab"] },
+    target: {
+      type: "object",
+      additionalProperties: false,
+      required: ["requestedOrganization", "normalizedOrganization", "effectiveOrganizationId", "orgIdSynthetic"],
+      properties: {
+        requestedOrganization: { type: "string" },
+        normalizedOrganization: { type: "string" },
+        effectiveOrganizationId: { oneOf: [{ $ref: "#/$defs/guid" }, { type: "null" }] },
+        orgIdSynthetic: { type: ["boolean", "null"] }
+      }
+    },
+    scope: {
+      type: "object",
+      additionalProperties: false,
+      required: ["declared", "label", "tier", "includedQuantityCap", "capped", "resourcesExcludedByCap"],
+      properties: {
+        declared: { const: "visibleScope" },
+        label: { type: "string", minLength: 1 },
+        tier: { enum: ["freemium", "licensed", null] },
+        includedQuantityCap: { type: ["integer", "null"], minimum: 0 },
+        capped: { type: "boolean" },
+        resourcesExcludedByCap: { type: ["integer", "null"], minimum: 0 }
+      }
+    },
+    policy: {
+      type: "object",
+      additionalProperties: false,
+      required: ["revision", "assignedControlIds"],
+      properties: {
+        revision: { oneOf: [{ $ref: "#/$defs/sha256" }, { type: "null" }] },
+        assignedControlIds: {
+          oneOf: [
+            { type: "array", uniqueItems: true, items: { type: "string", minLength: 1 } },
+            { type: "null" }
+          ]
+        }
+      }
+    },
+    stages: {
+      oneOf: [
+        {
+          type: "array",
+          minItems: 1,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["name", "status", "startedUtc", "durationSeconds"],
+            properties: {
+              name: { type: "string", minLength: 1 },
+              status: { type: "string", minLength: 1 },
+              startedUtc: { type: ["string", "null"] },
+              durationSeconds: { type: ["integer", "null"], minimum: 0 }
+            }
+          }
+        },
+        { type: "null" }
+      ]
+    },
+    inventory: {
+      type: "object",
+      additionalProperties: false,
+      required: ["complete", "evaluatedResources", "collections"],
+      properties: {
+        complete: { type: ["boolean", "null"] },
+        evaluatedResources: { $ref: "#/$defs/count" },
+        collections: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["resourceType", "evaluatedResources", "resourceIdSha256", "authFailures", "rateLimited", "failedRequests", "complete"],
+            properties: {
+              resourceType: { type: "string", minLength: 1 },
+              evaluatedResources: { $ref: "#/$defs/count" },
+              resourceIdSha256: { type: "array", uniqueItems: true, items: { $ref: "#/$defs/sha256" } },
+              authFailures: { $ref: "#/$defs/optionalCount" },
+              rateLimited: { $ref: "#/$defs/optionalCount" },
+              failedRequests: { $ref: "#/$defs/optionalCount" },
+              complete: { type: ["boolean", "null"] }
+            }
+          }
+        }
+      }
+    },
+    controls: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: [
+          "controlId",
+          "assigned",
+          "severity",
+          "evaluatorRan",
+          "applicable",
+          "compliant",
+          "nonCompliant",
+          "skipped",
+          "skipReasons",
+          "notEvaluated",
+          "failed",
+          "excludedByCap"
+        ],
+        properties: {
+          controlId: { type: "string", minLength: 1 },
+          assigned: { type: "boolean" },
+          severity: { enum: ["critical", "high", "medium", "low", null] },
+          evaluatorRan: { type: ["boolean", "null"] },
+          applicable: { $ref: "#/$defs/count" },
+          compliant: { $ref: "#/$defs/count" },
+          nonCompliant: { $ref: "#/$defs/count" },
+          skipped: { $ref: "#/$defs/count" },
+          skipReasons: {
+            type: "object",
+            additionalProperties: false,
+            required: ["tierRequired", "featureDisabled", "rateLimited", "unknown"],
+            properties: {
+              tierRequired: { $ref: "#/$defs/count" },
+              featureDisabled: { $ref: "#/$defs/count" },
+              rateLimited: { $ref: "#/$defs/count" },
+              unknown: { $ref: "#/$defs/count" }
+            }
+          },
+          notEvaluated: { $ref: "#/$defs/count" },
+          failed: { $ref: "#/$defs/optionalCount" },
+          excludedByCap: { $ref: "#/$defs/optionalCount" }
+        }
+      }
+    },
+    findings: {
+      type: "object",
+      additionalProperties: false,
+      required: ["count", "bySeverity"],
+      properties: {
+        count: { $ref: "#/$defs/count" },
+        bySeverity: {
+          type: "object",
+          additionalProperties: false,
+          required: ["critical", "high", "medium", "low", "unknown"],
+          properties: {
+            critical: { $ref: "#/$defs/count" },
+            high: { $ref: "#/$defs/count" },
+            medium: { $ref: "#/$defs/count" },
+            low: { $ref: "#/$defs/count" },
+            unknown: { $ref: "#/$defs/count" }
+          }
+        }
+      }
+    },
+    reports: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name", "sha256", "bytes", "records"],
+        properties: {
+          name: { enum: ["DevOpsShield-SecurityScanner-Report.csv", "DevOpsShield-SecurityScanner-Report.sarif"] },
+          sha256: { $ref: "#/$defs/sha256" },
+          bytes: { $ref: "#/$defs/count" },
+          records: { $ref: "#/$defs/count" }
+        }
+      }
+    },
+    timing: {
+      type: "object",
+      additionalProperties: false,
+      required: ["startedUtc", "endedUtc"],
+      properties: {
+        startedUtc: { type: "string", minLength: 1 },
+        endedUtc: { type: "string", minLength: 1 }
+      }
+    },
+    verdict: {
+      type: "object",
+      additionalProperties: false,
+      required: ["status", "reasonCodes"],
+      properties: {
+        status: { enum: ["complete", "incomplete"] },
+        reasonCodes: {
+          type: "array",
+          uniqueItems: true,
+          items: {
+            enum: [
+              "NONCE_MISSING",
+              "NONCE_INVALID",
+              "CAPPED_TIER",
+              "CAP_TRUNCATED",
+              "SYNTHETIC_ORG_ID",
+              "STAGE_FAILED",
+              "INVENTORY_INCOMPLETE",
+              "AUTH_DENIED",
+              "RATE_LIMITED",
+              "REQUEST_FAILED",
+              "NO_ASSIGNED_CONTROLS",
+              "CONTROL_NOT_EVALUATED",
+              "CONTROL_FAILED",
+              "CONTROL_SKIP_DISALLOWED",
+              "ZERO_INVENTORY",
+              "evidenceUnavailable:stages",
+              "evidenceUnavailable:policy.assignedControlIds",
+              "evidenceUnavailable:target.effectiveOrganizationId",
+              "evidenceUnavailable:target.orgIdSynthetic",
+              "evidenceUnavailable:scope.tier",
+              "evidenceUnavailable:diagnostics"
+            ]
+          }
+        }
+      },
+      if: { properties: { status: { const: "complete" } } },
+      then: { properties: { reasonCodes: { type: "array", maxItems: 0 } } },
+      else: { properties: { reasonCodes: { type: "array", minItems: 1 } } }
+    }
+  },
+  $defs: {
+    guid: { type: "string", pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" },
+    sha256: { type: "string", pattern: "^[0-9a-f]{64}$" },
+    count: { type: "integer", minimum: 0 },
+    optionalCount: { type: ["integer", "null"], minimum: 0 }
+  }
+};
+
+// src/vendor/scanner-core/src/receipt.ts
+var RECEIPT_NAME = "DevOpsShield-SecurityScanner-Receipt.json";
+var RECEIPT_SCHEMA_ID = "devopsshield.scan-receipt/v1";
+var MAX_RECEIPT_BYTES = 1024 * 1024;
+var INVALID_REASON = /^(malformedJson|oversized|schemaMismatch|schemaViolation|schemaUnsupported|unknownField|unknownReasonCode|nonceMismatch|assessmentIdMismatch|providerMismatch|organizationMismatch|imageDigestMismatch|sarifInvalid|sarifRunCount|report[A-Za-z]+|findingsSeverityMismatch|controlDuplicate|controlAssignmentMismatch)(:|$)/;
+var ANNOTATIONS = /* @__PURE__ */ new Set(["$schema", "$id", "title", "description", "$defs"]);
+var MAX_SCHEMA_ERRORS = 20;
+function isObject2(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function safeKey(key) {
+  return key.replace(/[^A-Za-z0-9_$-]/g, "?").slice(0, 64);
+}
+function typeMatches(type, value) {
+  switch (type) {
+    case "null":
+      return value === null;
+    case "boolean":
+      return typeof value === "boolean";
+    case "integer":
+      return Number.isInteger(value);
+    case "number":
+      return typeof value === "number" && Number.isFinite(value);
+    case "string":
+      return typeof value === "string";
+    case "array":
+      return Array.isArray(value);
+    case "object":
+      return isObject2(value);
+    default:
+      return false;
+  }
+}
+var SchemaValidator = class _SchemaValidator {
+  constructor(root) {
+    this.root = root;
+  }
+  root;
+  errors = [];
+  validate(node, value, at) {
+    for (const [keyword, rule] of Object.entries(node)) {
+      if (this.errors.length >= MAX_SCHEMA_ERRORS) {
+        return;
+      }
+      this.apply(keyword, rule, node, value, at);
+    }
+  }
+  fail(code, at) {
+    if (this.errors.length < MAX_SCHEMA_ERRORS) this.errors.push(`${code}:${at || "$"}`);
+  }
+  matches(node, value, at) {
+    const probe = new _SchemaValidator(this.root);
+    probe.validate(node, value, at);
+    return probe.errors.length === 0;
+  }
+  apply(keyword, rule, node, value, at) {
+    switch (keyword) {
+      case "type": {
+        const types = Array.isArray(rule) ? rule : [rule];
+        if (!types.some((t) => typeMatches(t, value))) this.fail("schemaViolation", at);
+        return;
+      }
+      case "const":
+        if (value !== rule) this.fail("schemaViolation", at);
+        return;
+      case "enum":
+        if (!rule.includes(value)) {
+          this.fail(/^verdict\.reasonCodes\[\d+\]$/.test(at) ? "unknownReasonCode" : "schemaViolation", at);
+        }
+        return;
+      case "pattern":
+        if (typeof value === "string" && !new RegExp(rule, "u").test(value)) this.fail("schemaViolation", at);
+        return;
+      case "minLength":
+        if (typeof value === "string" && [...value].length < rule) this.fail("schemaViolation", at);
+        return;
+      case "minimum":
+        if (typeof value === "number" && value < rule) this.fail("schemaViolation", at);
+        return;
+      case "required":
+        if (isObject2(value)) {
+          for (const key of rule) {
+            if (!Object.prototype.hasOwnProperty.call(value, key)) this.fail("schemaViolation", `${at}${at ? "." : ""}${key}`);
+          }
+        }
+        return;
+      case "properties":
+        if (isObject2(value)) {
+          for (const [key, child2] of Object.entries(rule)) {
+            if (Object.prototype.hasOwnProperty.call(value, key)) this.validate(child2, value[key], `${at}${at ? "." : ""}${key}`);
+          }
+        }
+        return;
+      case "additionalProperties":
+        if (rule !== false) {
+          this.fail("schemaUnsupported", at);
+        } else if (isObject2(value)) {
+          const known = isObject2(node.properties) ? node.properties : {};
+          for (const key of Object.keys(value)) {
+            if (!Object.prototype.hasOwnProperty.call(known, key)) this.fail("unknownField", `${at}${at ? "." : ""}${safeKey(key)}`);
+          }
+        }
+        return;
+      case "items":
+        if (Array.isArray(value)) value.forEach((item, i) => this.validate(rule, item, `${at}[${i}]`));
+        return;
+      case "uniqueItems":
+        if (rule === true && Array.isArray(value) && new Set(value.map((v) => JSON.stringify(v))).size !== value.length) {
+          this.fail("schemaViolation", at);
+        }
+        return;
+      case "minItems":
+        if (Array.isArray(value) && value.length < rule) this.fail("schemaViolation", at);
+        return;
+      case "maxItems":
+        if (Array.isArray(value) && value.length > rule) this.fail("schemaViolation", at);
+        return;
+      case "oneOf":
+        if (rule.filter((branch) => this.matches(branch, value, at)).length !== 1) this.fail("schemaViolation", at);
+        return;
+      case "$ref":
+        this.validate(this.resolve(rule), value, at);
+        return;
+      case "if": {
+        const branch = this.matches(rule, value, at) ? node.then : node.else;
+        if (isObject2(branch)) this.validate(branch, value, at);
+        return;
+      }
+      case "then":
+      case "else":
+        return;
+      default:
+        if (!ANNOTATIONS.has(keyword)) this.fail("schemaUnsupported", `${at || "$"}#${keyword}`);
+    }
+  }
+  resolve(ref) {
+    const match = /^#\/\$defs\/([A-Za-z0-9_]+)$/.exec(ref);
+    const defs = this.root.$defs;
+    const target = match && isObject2(defs) ? defs[match[1]] : void 0;
+    if (!isObject2(target)) {
+      throw new Error(`Unresolvable schema reference ${ref}`);
+    }
+    return target;
+  }
+};
+function validateReceiptSchema(value, schema = scan_receipt_v1_schema_default) {
+  const validator = new SchemaValidator(schema);
+  validator.validate(schema, value, "");
+  return validator.errors;
+}
+function sha2562(bytes) {
+  return (0, import_node_crypto2.createHash)("sha256").update(bytes).digest("hex");
+}
+function decodeText2(bytes) {
+  const text = Buffer.from(bytes).toString("utf8");
+  return text.charCodeAt(0) === 65279 ? text.slice(1) : text;
+}
+function parseReceipt(input) {
+  if (input instanceof Uint8Array || typeof input === "string") {
+    const size = typeof input === "string" ? Buffer.byteLength(input, "utf8") : input.byteLength;
+    if (size > MAX_RECEIPT_BYTES) {
+      return { reason: "oversized" };
+    }
+    try {
+      return { value: JSON.parse(typeof input === "string" ? input : decodeText2(input)) };
+    } catch {
+      return { reason: "malformedJson" };
+    }
+  }
+  let text;
+  try {
+    text = JSON.stringify(input);
+  } catch {
+    return { reason: "malformedJson" };
+  }
+  if (text === void 0) {
+    return { reason: "malformedJson" };
+  }
+  return Buffer.byteLength(text, "utf8") > MAX_RECEIPT_BYTES ? { reason: "oversized" } : { value: JSON.parse(text) };
+}
+function readReport(report) {
+  if (report.bytes !== void 0) {
+    return Buffer.from(report.bytes);
+  }
+  if (report.path === void 0) {
+    return void 0;
+  }
+  try {
+    const stat2 = fs4.lstatSync(report.path);
+    if (stat2.isSymbolicLink() || !stat2.isFile() || stat2.size > MAX_REPORT_BYTES) {
+      return void 0;
+    }
+    return fs4.readFileSync(report.path);
+  } catch {
+    return void 0;
+  }
+}
+function verifyReports(receipt, options, reasons) {
+  const listed = /* @__PURE__ */ new Map();
+  for (const entry of receipt.reports) {
+    if (listed.has(entry.name)) reasons.add(`reportDuplicate:${entry.name}`);
+    listed.set(entry.name, entry);
+  }
+  const provided = /* @__PURE__ */ new Set();
+  for (const report of options.reports) {
+    if (report.name !== SARIF_NAME && report.name !== CSV_NAME) {
+      reasons.add("reportUnexpected");
+      continue;
+    }
+    if (provided.has(report.name)) {
+      reasons.add(`reportDuplicate:${report.name}`);
+      continue;
+    }
+    provided.add(report.name);
+    const entry = listed.get(report.name);
+    const bytes = readReport(report);
+    if (entry === void 0) {
+      reasons.add(`reportNotInReceipt:${report.name}`);
+      continue;
+    }
+    if (bytes === void 0) {
+      reasons.add(`reportUnreadable:${report.name}`);
+      continue;
+    }
+    if (bytes.length !== entry.bytes) reasons.add(`reportSizeMismatch:${report.name}`);
+    if (sha2562(bytes) !== entry.sha256) reasons.add(`reportHashMismatch:${report.name}`);
+    if (report.name === SARIF_NAME) {
+      verifySarif(bytes, entry.records, receipt, options, reasons);
+    }
+  }
+  for (const name of listed.keys()) {
+    if (!provided.has(name)) reasons.add(`reportMissing:${name}`);
+  }
+  if (!listed.has(SARIF_NAME) && !provided.has(SARIF_NAME)) {
+    reasons.add(`reportMissing:${SARIF_NAME}`);
+  }
+}
+function verifySarif(bytes, records, receipt, options, reasons) {
+  let parsed;
+  try {
+    parsed = parseSarif(bytes);
+  } catch {
+    reasons.add("sarifInvalid");
+    return;
+  }
+  const runs = parsed.document.runs;
+  if (runs.length !== 1) {
+    reasons.add("sarifRunCount");
+  }
+  const details = isObject2(runs[0]) && isObject2(runs[0].automationDetails) ? runs[0].automationDetails : {};
+  const guid = typeof details.guid === "string" ? details.guid : void 0;
+  if (guid === void 0 || !sameGuid(guid, receipt.assessmentId)) {
+    reasons.add("assessmentIdMismatch");
+  }
+  if (options.sarifRunGuid !== void 0 && guid !== void 0 && !sameGuid(guid, options.sarifRunGuid)) {
+    reasons.add("assessmentIdMismatch");
+  }
+  if (parsed.counts.total !== records) {
+    reasons.add(`reportRecordsMismatch:${SARIF_NAME}`);
+  }
+  if (records !== receipt.findings.count) {
+    reasons.add("findingsCountMismatch");
+  }
+}
+function sameGuid(a, b) {
+  return a.toLowerCase() === b.toLowerCase();
+}
+function verifyBinding(receipt, options, reasons) {
+  if (options.expectedNonce === void 0 || options.expectedNonce === "" || receipt.nonce === null) {
+    reasons.add("nonceMissing");
+  } else if (receipt.nonce !== options.expectedNonce) {
+    reasons.add("nonceMismatch");
+  }
+  if (options.sarifRunGuid === void 0 || options.sarifRunGuid === "") {
+    reasons.add("assessmentIdUnverified");
+  } else if (!sameGuid(options.sarifRunGuid, receipt.assessmentId)) {
+    reasons.add("assessmentIdMismatch");
+  }
+  if (receipt.provider !== options.expectedProvider) {
+    reasons.add("providerMismatch");
+  }
+  if (receipt.target.normalizedOrganization.toLowerCase() !== options.expectedOrganization.trim().toLowerCase()) {
+    reasons.add("organizationMismatch");
+  }
+  const digest = receipt.producer.imageDigest;
+  if (options.expectedImageDigest !== void 0 && digest !== null && digest !== options.expectedImageDigest.toLowerCase()) {
+    reasons.add("imageDigestMismatch");
+  }
+  const severity = receipt.findings.bySeverity;
+  if (severity.critical + severity.high + severity.medium + severity.low + severity.unknown !== receipt.findings.count) {
+    reasons.add("findingsSeverityMismatch");
+  }
+}
+function verifyCompleteness(receipt, options, reasons) {
+  const producerCodes = receipt.verdict.reasonCodes.filter((code) => !(options.allowEmptyScope === true && code === "ZERO_INVENTORY"));
+  producerCodes.forEach((code) => reasons.add(code));
+  if (receipt.verdict.status !== "complete" && producerCodes.length > 0) {
+    reasons.add("producerIncomplete");
+  }
+  const { target, scope, stages, inventory, policy } = receipt;
+  if (target.effectiveOrganizationId === null) reasons.add("evidenceUnavailable:target.effectiveOrganizationId");
+  if (target.orgIdSynthetic === null) reasons.add("evidenceUnavailable:target.orgIdSynthetic");
+  if (target.orgIdSynthetic === true) reasons.add("orgIdSynthetic");
+  if (scope.tier === null) reasons.add("evidenceUnavailable:scope.tier");
+  if (scope.capped || scope.tier === "freemium" || (scope.resourcesExcludedByCap ?? 0) > 0) reasons.add("capped");
+  if (stages === null) {
+    reasons.add("evidenceUnavailable:stages");
+  } else if (stages.some((stage) => stage.status !== "Completed")) {
+    reasons.add("stageNotCompleted");
+  }
+  if (inventory.complete !== true) reasons.add("inventoryIncomplete");
+  let evaluated = 0;
+  for (const collection of inventory.collections) {
+    evaluated += collection.evaluatedResources;
+    if (collection.complete !== true) reasons.add("inventoryIncomplete");
+    if (collection.evaluatedResources !== collection.resourceIdSha256.length) reasons.add("inventoryInconsistent");
+    if (collection.authFailures === null || collection.rateLimited === null || collection.failedRequests === null) {
+      reasons.add("evidenceUnavailable:diagnostics");
+    }
+    if ((collection.authFailures ?? 0) > 0) reasons.add("authFailures");
+    if ((collection.rateLimited ?? 0) > 0) reasons.add("rateLimited");
+    if ((collection.failedRequests ?? 0) > 0) reasons.add("requestFailed");
+  }
+  if (evaluated !== inventory.evaluatedResources) reasons.add("inventoryInconsistent");
+  if (inventory.evaluatedResources === 0 && options.allowEmptyScope !== true) reasons.add("zeroInventory");
+  verifyControls(receipt, policy.assignedControlIds, reasons);
+}
+function verifyControls(receipt, assignedIds, reasons) {
+  const byId = /* @__PURE__ */ new Map();
+  for (const control of receipt.controls) {
+    if (byId.has(control.controlId)) reasons.add("controlDuplicate");
+    byId.set(control.controlId, control);
+  }
+  if (assignedIds === null) {
+    reasons.add("evidenceUnavailable:policy.assignedControlIds");
+    return;
+  }
+  if (assignedIds.length === 0) {
+    reasons.add("noAssignedControls");
+  }
+  const assigned = new Set(assignedIds);
+  for (const control of receipt.controls) {
+    if (control.assigned !== assigned.has(control.controlId)) reasons.add("controlAssignmentMismatch");
+  }
+  for (const id of assignedIds) {
+    const control = byId.get(id);
+    if (control === void 0) {
+      reasons.add("controlNotEvaluated");
+      continue;
+    }
+    const skips = control.skipReasons;
+    if (control.evaluatorRan === null || control.failed === null || control.excludedByCap === null) {
+      reasons.add("evidenceUnavailable:diagnostics");
+    }
+    if (control.evaluatorRan !== true || control.notEvaluated > 0) reasons.add("controlNotEvaluated");
+    if ((control.failed ?? 0) > 0) reasons.add("controlFailed");
+    if ((control.excludedByCap ?? 0) > 0) reasons.add("capped");
+    if (skips.rateLimited > 0 || skips.unknown > 0) reasons.add("controlSkipDisallowed");
+    if (skips.rateLimited > 0) reasons.add("rateLimited");
+    if (skips.tierRequired + skips.featureDisabled + skips.rateLimited + skips.unknown !== control.skipped || control.compliant + control.nonCompliant + control.skipped + control.notEvaluated !== control.applicable) {
+      reasons.add("controlCountsInconsistent");
+    }
+  }
+}
+function finish(reasons, receipt) {
+  const sorted = [...reasons].sort();
+  if (receipt === void 0 || sorted.some((reason) => INVALID_REASON.test(reason))) {
+    return { status: "invalid", reasons: sorted, receipt };
+  }
+  return {
+    status: sorted.length === 0 ? "complete" : "incomplete",
+    reasons: sorted,
+    counts: { total: receipt.findings.count, ...receipt.findings.bySeverity },
+    receipt
+  };
+}
+function verifyReceipt(options) {
+  const reasons = /* @__PURE__ */ new Set();
+  const parsed = parseReceipt(options.receipt);
+  if (parsed.reason !== void 0) {
+    reasons.add(parsed.reason);
+    return finish(reasons);
+  }
+  if (!isObject2(parsed.value) || parsed.value.schema !== RECEIPT_SCHEMA_ID) {
+    reasons.add("schemaMismatch");
+    return finish(reasons);
+  }
+  const schemaErrors = validateReceiptSchema(parsed.value);
+  if (schemaErrors.length > 0) {
+    schemaErrors.forEach((error2) => reasons.add(error2));
+    return finish(reasons);
+  }
+  const receipt = parsed.value;
+  verifyBinding(receipt, options, reasons);
+  verifyReports(receipt, options, reasons);
+  verifyCompleteness(receipt, options, reasons);
+  return finish(reasons, receipt);
+}
+var SEVERITY_RANK = { low: 1, medium: 2, high: 3, critical: 4 };
+function severityGate(counts, threshold) {
+  if (threshold === "none") {
+    return { failed: false, matching: 0 };
+  }
+  const floor = SEVERITY_RANK[threshold];
+  if (floor === void 0) {
+    throw new TaskError("SeverityThresholdInvalid", [String(threshold)]);
+  }
+  let matching = counts.unknown;
+  for (const [level, rank] of Object.entries(SEVERITY_RANK)) {
+    if (rank >= floor) matching += counts[level];
+  }
+  return { failed: matching > 0, matching };
+}
+
+// src/code-scanning.ts
+var import_node_crypto3 = require("node:crypto");
+var fs5 = __toESM(require("node:fs"));
+var path7 = __toESM(require("node:path"));
+var CODE_SCANNING_SARIF_NAME = "DevOpsShield-CodeScanning.sarif";
+var LEVELS2 = /* @__PURE__ */ new Set(["none", "note", "warning", "error"]);
+function isObject3(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function codeScanningInScope(context) {
+  const [owner, name, extra] = context.repository.split("/");
+  return extra === void 0 && name !== void 0 && name !== "" && owner.toLowerCase() === context.organization.toLowerCase() && /^[0-9a-f]{40}$/i.test(context.sha) && context.workspace !== "" && path7.isAbsolute(context.workspace);
+}
+function relativeSegments(uri) {
+  if (uri === "" || uri.startsWith("/") || uri.includes("\\") || uri.includes(":") || uri.includes("?") || uri.includes("#")) {
+    return void 0;
+  }
+  let decoded;
+  try {
+    decoded = decodeURIComponent(uri);
+  } catch {
+    return void 0;
+  }
+  const segments = decoded.split("/");
+  if (decoded.includes("\\") || segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
+    return void 0;
+  }
+  return segments;
+}
+function lineCount(workspace, segments) {
+  try {
+    const root = fs5.realpathSync(workspace);
+    const file = path7.join(root, ...segments);
+    const stat2 = fs5.lstatSync(file);
+    if (!stat2.isFile() || stat2.size > MAX_REPORT_BYTES) {
+      return void 0;
+    }
+    const real = fs5.realpathSync(file);
+    if (real !== file || !real.startsWith(root + path7.sep)) {
+      return void 0;
+    }
+    const text = fs5.readFileSync(file, "utf8");
+    return text === "" ? 0 : text.split("\n").length - (text.endsWith("\n") ? 1 : 0);
+  } catch {
+    return void 0;
+  }
+}
+function realLocation(result, context) {
+  const properties = isObject3(result.properties) ? result.properties : {};
+  if (typeof properties.commitSha !== "string" || properties.commitSha.toLowerCase() !== context.sha.toLowerCase()) {
+    return void 0;
+  }
+  const location = Array.isArray(result.locations) ? result.locations[0] : void 0;
+  const physical = isObject3(location) && isObject3(location.physicalLocation) ? location.physicalLocation : void 0;
+  const artifact = physical !== void 0 && isObject3(physical.artifactLocation) ? physical.artifactLocation : void 0;
+  const region = physical !== void 0 && isObject3(physical.region) ? physical.region : void 0;
+  if (artifact === void 0 || region === void 0 || typeof artifact.uri !== "string") {
+    return void 0;
+  }
+  if (artifact.uriBaseId !== void 0 && artifact.uriBaseId !== "%SRCROOT%") {
+    return void 0;
+  }
+  const startLine = region.startLine;
+  const segments = relativeSegments(artifact.uri);
+  if (segments === void 0 || typeof startLine !== "number" || !Number.isInteger(startLine) || startLine < 1) {
+    return void 0;
+  }
+  const lines = lineCount(context.workspace, segments);
+  if (lines === void 0 || startLine > lines) {
+    return void 0;
+  }
+  return { uri: segments.join("/"), startLine };
+}
+function buildCodeScanningSarif(document, context) {
+  const rules = /* @__PURE__ */ new Map();
+  const results = [];
+  let dropped = 0;
+  for (const run of document.runs) {
+    if (!isObject3(run)) {
+      continue;
+    }
+    const driver = isObject3(run.tool) && isObject3(run.tool.driver) ? run.tool.driver : {};
+    const driverRules = Array.isArray(driver.rules) ? driver.rules : [];
+    for (const result of Array.isArray(run.results) ? run.results : []) {
+      const located = isObject3(result) && typeof result.ruleId === "string" ? realLocation(result, context) : void 0;
+      if (!isObject3(result) || located === void 0) {
+        dropped++;
+        continue;
+      }
+      const ruleId = result.ruleId;
+      const rule = driverRules.find((candidate) => isObject3(candidate) && candidate.id === ruleId);
+      if (!rules.has(ruleId)) {
+        rules.set(ruleId, isObject3(rule) ? rule : { id: ruleId });
+      }
+      const text = isObject3(result.message) && typeof result.message.text === "string" ? result.message.text : ruleId;
+      const fingerprint = (0, import_node_crypto3.createHash)("sha256").update(`${ruleId}|${context.repository.toLowerCase()}|${located.uri}|${located.startLine}`).digest("hex");
+      results.push({
+        ruleId,
+        level: typeof result.level === "string" && LEVELS2.has(result.level) ? result.level : "warning",
+        message: { text },
+        locations: [{ physicalLocation: { artifactLocation: { uri: located.uri }, region: { startLine: located.startLine } } }],
+        partialFingerprints: { "devopsshield/v1": fingerprint }
+      });
+    }
+  }
+  const sarif = {
+    version: "2.1.0",
+    $schema: "https://json.schemastore.org/sarif-2.1.0.json",
+    runs: [
+      {
+        tool: { driver: { name: "DevOps Shield", rules: [...rules.values()] } },
+        automationDetails: { id: `devopsshield/github/${context.organization.toLowerCase()}/` },
+        results
+      }
+    ]
+  };
+  return { bytes: Buffer.from(`${JSON.stringify(sarif, null, 2)}
+`, "utf8"), kept: results.length, dropped };
+}
+
 // src/core-api.ts
 var STATE_OWNER = "devopsshield-owner";
 var STATE_PRIVATE_DIR = "devopsshield-private-dir";
@@ -22160,6 +22961,27 @@ function parseImageDigest(raw) {
   }
   return value;
 }
+var SEVERITY_THRESHOLDS = ["none", "low", "medium", "high", "critical"];
+function parseSeverityThreshold(raw) {
+  const value = raw.trim().toLowerCase();
+  if (value === "") {
+    return "none";
+  }
+  if (!SEVERITY_THRESHOLDS.includes(value)) {
+    throw new TaskError("SeverityThresholdInvalid", [raw.trim().slice(0, 20)]);
+  }
+  return value;
+}
+function parseBooleanInput(name, raw, defaultValue) {
+  const value = raw.trim().toLowerCase();
+  if (value === "") {
+    return defaultValue;
+  }
+  if (value !== "true" && value !== "false") {
+    throw new TaskError("BooleanInputInvalid", [name]);
+  }
+  return value === "true";
+}
 function requireGitHubDotCom(apiUrl) {
   const value = (apiUrl ?? "").trim().replace(/\/+$/, "");
   if (value !== GITHUB_DOT_COM_API) {
@@ -22190,7 +23012,19 @@ var TEMPLATES = {
   ReportCsvInvalid: "The CSV report contains JSON instead of CSV. No reports were written.",
   ReportContainsSecret: "A report contains the supplied token. No reports were written.",
   PublishVerificationFailed: "The copied report did not match the validated bytes. No reports were written.",
+  SeverityThresholdInvalid: "Input fail-on-severity must be one of none, low, medium, high or critical (got '%s').",
   // action keys
+  BooleanInputInvalid: "Input %s must be true or false.",
+  ReceiptMissing: "The scanner wrote no DevOpsShield-SecurityScanner-Receipt.json. The pinned v6.0.374 scanner predates scan receipts; v2 needs a receipt-bearing scanner release.",
+  ReceiptMissingObservation: "The scanner wrote no scan receipt and require-receipt is false: reporting unverified observations (scan-status incomplete).",
+  ScanVerification: "Scan status: %s%s",
+  ScanIncomplete: "Scan incomplete (status %s): %s. Counts are not reported because the scan coverage could not be verified.",
+  VerifiedScanSummary: "DevOps Shield verified scan: %s findings (%s critical, %s high, %s medium, %s low, %s unknown).",
+  SeverityGateFailed: "Policy failed: %s findings at or above fail-on-severity %s.",
+  SeverityGateNeedsReceipt: "fail-on-severity %s needs a verified scan receipt; the scanner wrote none.",
+  CodeScanningWritten: "Code-scanning SARIF written with %s results that have a real file location (%s posture results excluded).",
+  CodeScanningSkipped: "No code-scanning SARIF was written because the scan is not complete.",
+  CodeScanningOutOfScope: "No code-scanning SARIF was written: GITHUB_REPOSITORY must belong to the scanned organization, and GITHUB_SHA and GITHUB_WORKSPACE must be set.",
   TokenMissing: "Input token is required. The Actions GITHUB_TOKEN cannot read organization settings; use a GitHub App installation token or a fine-grained personal access token.",
   OrganizationInvalid: "Input organization must be a GitHub organization login (letters, digits and hyphens, no leading or trailing hyphen, at most 39 characters).",
   TimeoutInvalid: "Input timeout-minutes must be a whole number from 1 to 360.",
@@ -22222,6 +23056,59 @@ function message(key, ...args) {
   return template.replace(/%s/g, () => String(args[index++] ?? ""));
 }
 
+// src/nonce.ts
+var import_node_crypto4 = require("node:crypto");
+var NONCE_ENV = "dosRunNonce";
+function newNonce() {
+  return (0, import_node_crypto4.randomBytes)(32).toString("base64url");
+}
+function withRunNonce(runner, nonce) {
+  return {
+    pull: (image, options) => runner.pull(image, options),
+    run: (args, options) => {
+      const withEnv = [...args.slice(0, -1), "-e", NONCE_ENV, ...args.slice(-1)];
+      return runner.run(withEnv, { ...options, secretEnv: { ...options.secretEnv, [NONCE_ENV]: nonce } });
+    },
+    inspect: (name, options) => runner.inspect(name, options),
+    stop: (name, graceSeconds, options) => runner.stop(name, graceSeconds, options),
+    kill: (name, options) => runner.kill(name, options),
+    remove: (name, options) => runner.remove(name, options)
+  };
+}
+
+// src/receipt-file.ts
+var fs6 = __toESM(require("node:fs"));
+var path8 = __toESM(require("node:path"));
+function takeReceipt(privateDir) {
+  const file = path8.join(privateDir, RECEIPT_NAME);
+  let stat2;
+  try {
+    stat2 = fs6.lstatSync(file);
+  } catch (error2) {
+    if (error2.code === "ENOENT") {
+      return { state: "missing" };
+    }
+    throw error2;
+  }
+  if (!stat2.isFile()) {
+    return { state: "unreadable" };
+  }
+  let taken = { state: "unreadable" };
+  if (stat2.size <= MAX_RECEIPT_BYTES) {
+    const fd = fs6.openSync(file, fs6.constants.O_RDONLY | (fs6.constants.O_NOFOLLOW ?? 0));
+    try {
+      const bytes = fs6.readFileSync(fd);
+      if (fs6.fstatSync(fd).isFile() && bytes.length <= MAX_RECEIPT_BYTES) {
+        taken = { state: "present", bytes };
+      }
+    } finally {
+      fs6.closeSync(fd);
+    }
+  }
+  fs6.rmSync(file, { force: true });
+  return taken;
+}
+
 // src/image-pins.json
 var image_pins_default = {
   version: "6.0.374",
@@ -22249,41 +23136,90 @@ function sanitizeForActions(text, secrets) {
 }
 
 // src/summary.ts
-function renderSummary({ organization, image, scannerVersion, counts }) {
+var MAX_REASONS = 50;
+function levelTable(counts) {
   return [
-    `## DevOps Shield observations for \`${organization}\``,
-    "",
     "| Level | Count |",
     "| --- | ---: |",
     `| error | ${counts.error} |`,
     `| warning | ${counts.warning} |`,
     `| note | ${counts.note} |`,
     `| **total** | **${counts.total}** |`,
-    "",
+    ""
+  ];
+}
+function renderSummary(input) {
+  const { organization, image, scannerVersion, status, reasons, counts, severity, policy } = input;
+  const lines = [`## DevOps Shield scan of \`${organization}\``, "", `Scan status: **${status}**`, ""];
+  if (reasons.length > 0) {
+    lines.push("Reasons:", "");
+    for (const reason of reasons.slice(0, MAX_REASONS)) {
+      lines.push(`* \`${reason}\``);
+    }
+    if (reasons.length > MAX_REASONS) {
+      lines.push(`* ... ${reasons.length - MAX_REASONS} more`);
+    }
+    lines.push("");
+  }
+  if (status === "complete" && severity !== void 0) {
+    lines.push(
+      "| Severity | Count |",
+      "| --- | ---: |",
+      `| critical | ${severity.critical} |`,
+      `| high | ${severity.high} |`,
+      `| medium | ${severity.medium} |`,
+      `| low | ${severity.low} |`,
+      `| unknown | ${severity.unknown} |`,
+      `| **total** | **${severity.total}** |`,
+      ""
+    );
+    if (counts !== void 0) {
+      lines.push(...levelTable(counts));
+    }
+    if (policy !== void 0) {
+      lines.push(
+        policy.threshold === "none" ? "Policy: `fail-on-severity: none` (findings do not fail the step)." : `Policy: \`fail-on-severity: ${policy.threshold}\` **${policy.failed ? "failed" : "passed"}** (${policy.matching} findings at or above the threshold).`,
+        ""
+      );
+    }
+    if (input.codeScanningResults !== void 0) {
+      lines.push(`Code-scanning SARIF: ${input.codeScanningResults} results with a real file location.`, "");
+    }
+    lines.push("Coverage verified by the scan receipt.", "");
+  } else if (counts !== void 0) {
+    lines.push(...levelTable(counts));
+    lines.push(
+      "> [!IMPORTANT]",
+      "> Observation mode: the scanner wrote no receipt and `require-receipt` is `false`. Results reflect only what the token",
+      "> could read; an absent observation is not evidence that a control is satisfied.",
+      ""
+    );
+  } else {
+    lines.push("Counts are not reported because the scan coverage could not be verified.", "");
+  }
+  lines.push(
     `Scanner version: ${scannerVersion}`,
     "",
     `Scanner image: \`${image}\``,
     "",
-    "> [!IMPORTANT]",
-    "> Observation mode. Results reflect only what the supplied token could read. The scanner treats missing permissions as",
-    "> non-fatal, so controls the token cannot read can be omitted without an error. An absent observation is not evidence",
-    `> that a control is satisfied. See the [required permissions](${PERMISSIONS_URL}).`,
+    `Required token permissions: [docs/permissions.md](${PERMISSIONS_URL}).`,
     ""
-  ].join("\n");
+  );
+  return lines.join("\n");
 }
 
 // src/which.ts
-var fs4 = __toESM(require("node:fs"));
-var path7 = __toESM(require("node:path"));
-function findExecutable(name, pathValue, delimiter4 = path7.delimiter) {
+var fs7 = __toESM(require("node:fs"));
+var path9 = __toESM(require("node:path"));
+function findExecutable(name, pathValue, delimiter4 = path9.delimiter) {
   for (const dir of (pathValue ?? "").split(delimiter4)) {
-    if (dir === "" || !path7.isAbsolute(dir)) {
+    if (dir === "" || !path9.isAbsolute(dir)) {
       continue;
     }
-    const candidate = path7.join(dir, name);
+    const candidate = path9.join(dir, name);
     try {
-      if (fs4.statSync(candidate).isFile()) {
-        fs4.accessSync(candidate, fs4.constants.X_OK);
+      if (fs7.statSync(candidate).isFile()) {
+        fs7.accessSync(candidate, fs7.constants.X_OK);
         return candidate;
       }
     } catch {
@@ -22301,12 +23237,44 @@ function defaultMainDeps(core, writeSummary) {
     clock: systemClock,
     createRunner: (dockerPath) => new CliDockerRunner(dockerPath),
     findDocker: (pathValue) => findExecutable("docker", pathValue),
-    newId: import_node_crypto2.randomUUID,
+    newId: import_node_crypto5.randomUUID,
+    newNonce,
     signals: process,
     writeSummary
   };
 }
 var CANCEL_SIGNALS = ["SIGINT", "SIGTERM"];
+var MAX_REASONS_IN_MESSAGE = 10;
+function sarifRunGuid(sarif) {
+  const run = parseSarif(sarif).document.runs[0];
+  const guid = run?.automationDetails?.guid;
+  return typeof guid === "string" ? guid : void 0;
+}
+function verify(taken, raw, binding) {
+  if (taken.state === "missing") {
+    return { status: "incomplete", reasons: ["receiptMissing"] };
+  }
+  if (taken.state === "unreadable") {
+    return { status: "invalid", reasons: ["receiptUnreadable"] };
+  }
+  const reports = [{ name: SARIF_NAME, bytes: raw.sarif }];
+  if (raw.csv !== void 0) {
+    reports.push({ name: CSV_NAME, bytes: raw.csv });
+  }
+  return verifyReceipt({
+    receipt: taken.bytes,
+    expectedNonce: binding.nonce,
+    expectedProvider: "GitHub",
+    expectedOrganization: binding.organization,
+    expectedImageDigest: binding.image.slice(binding.image.indexOf("@") + 1),
+    sarifRunGuid: sarifRunGuid(raw.sarif),
+    reports
+  });
+}
+function reasonList(reasons) {
+  const shown = reasons.slice(0, MAX_REASONS_IN_MESSAGE).join(", ");
+  return reasons.length > MAX_REASONS_IN_MESSAGE ? `${shown} and ${reasons.length - MAX_REASONS_IN_MESSAGE} more` : shown;
+}
 async function runAction(deps) {
   const { core } = deps;
   let secrets = [];
@@ -22331,6 +23299,9 @@ async function runAction(deps) {
     }
     const organization = parseOrganization(core.getInput("organization"));
     const timeoutMinutes = parseTimeoutMinutes(core.getInput("timeout-minutes"));
+    const failOnSeverity = parseSeverityThreshold(core.getInput("fail-on-severity"));
+    const requireReceipt = parseBooleanInput("require-receipt", core.getInput("require-receipt"), true);
+    const wantCodeScanning = parseBooleanInput("code-scanning-sarif", core.getInput("code-scanning-sarif"), false);
     const image = resolveImage("linux", parseImageDigest(core.getInput("image-digest")), DEFAULT_PINS);
     const scannerVersion = image === DEFAULT_PINS.linux ? DEFAULT_PINS.version ?? "unknown" : "unknown (image-digest override)";
     say("ImageSelected", image);
@@ -22346,8 +23317,10 @@ async function runAction(deps) {
     core.saveState(STATE_OWNER, id);
     privateDir = createPrivateDir(runnerTemp, id);
     core.saveState(STATE_PRIVATE_DIR, privateDir);
+    const nonce = deps.newNonce();
+    core.setSecret(nonce);
     session = new ScanSession(
-      deps.createRunner(dockerPath),
+      withRunNonce(deps.createRunner(dockerPath), nonce),
       deps.clock,
       { id, image, platform: "linux", hostDir: privateDir, organization, token, timeoutMs: timeoutMinutes * 6e4, provider: "GitHub" },
       (key) => say(key)
@@ -22360,26 +23333,109 @@ async function runAction(deps) {
       throw new CanceledError();
     }
     say("ValidatingReports");
+    const taken = takeReceipt(privateDir);
+    const raw = collectReports(privateDir);
     const reports = validateReports(privateDir, token);
+    if (taken.state === "present" && containsSecret(taken.bytes, token)) {
+      throw new TaskError("ReportContainsSecret");
+    }
     if (reports.redactedFields > 0) {
       say("SarifFieldsRedacted", reports.redactedFields);
+    }
+    const verification = verify(taken, raw, { nonce, organization, image });
+    const { status, reasons } = verification;
+    const severity = status === "complete" ? verification.counts : void 0;
+    const complete = severity !== void 0;
+    const observation = taken.state === "missing" && !requireReceipt;
+    say("ScanVerification", status, reasons.length > 0 ? ` (${reasonList(reasons)})` : "");
+    if (taken.state === "missing") {
+      say("ReceiptMissing");
     }
     if (session.isCanceled) {
       throw new CanceledError();
     }
-    const reportDir = writePublishFolder(runnerTemp, deps.newId(), reports.files);
+    const files = [...reports.files];
+    if (taken.state === "present") {
+      files.push({ name: RECEIPT_NAME, bytes: taken.bytes });
+    }
+    let codeScanning;
+    if (wantCodeScanning) {
+      const context = {
+        organization,
+        repository: deps.env.GITHUB_REPOSITORY ?? "",
+        sha: deps.env.GITHUB_SHA ?? "",
+        workspace: deps.env.GITHUB_WORKSPACE ?? ""
+      };
+      if (!complete) {
+        say("CodeScanningSkipped");
+      } else if (!codeScanningInScope(context)) {
+        core.warning(message("CodeScanningOutOfScope"));
+      } else {
+        const built = buildCodeScanningSarif(parseSarif(reports.files[0].bytes).document, context);
+        files.push({ name: CODE_SCANNING_SARIF_NAME, bytes: built.bytes });
+        codeScanning = built;
+        say("CodeScanningWritten", built.kept, built.dropped);
+      }
+    }
+    const reportDir = writePublishFolder(runnerTemp, deps.newId(), files);
     say("ReportsWritten", reportDir);
-    const { total, error: error2, warning: warning2, note } = reports.counts;
     const hasCsv = reports.files.some((file) => file.name === CSV_NAME);
-    core.setOutput("sarif-file", path8.join(reportDir, SARIF_NAME));
-    core.setOutput("csv-file", hasCsv ? path8.join(reportDir, CSV_NAME) : "");
-    core.setOutput("results-count", total);
-    core.setOutput("error-count", error2);
-    say("ObservationsSummary", total, error2, warning2, note);
+    core.setOutput("scan-status", status);
+    core.setOutput("incomplete-reasons", reasons.join(","));
+    core.setOutput("sarif-file", path10.join(reportDir, SARIF_NAME));
+    core.setOutput("csv-file", hasCsv ? path10.join(reportDir, CSV_NAME) : "");
+    core.setOutput("receipt-file", taken.state === "present" ? path10.join(reportDir, RECEIPT_NAME) : "");
+    core.setOutput("code-scanning-sarif-file", codeScanning !== void 0 ? path10.join(reportDir, CODE_SCANNING_SARIF_NAME) : "");
+    const { total, error: error2, warning: warning2, note } = reports.counts;
+    let failure;
+    let policy;
+    if (severity !== void 0) {
+      const gate = severityGate(severity, failOnSeverity);
+      policy = { threshold: failOnSeverity, ...gate };
+      core.setOutput("results-count", total);
+      core.setOutput("error-count", error2);
+      core.setOutput("findings-count", severity.total);
+      core.setOutput("critical-count", severity.critical);
+      core.setOutput("high-count", severity.high);
+      core.setOutput("medium-count", severity.medium);
+      core.setOutput("low-count", severity.low);
+      core.setOutput("policy-conclusion", gate.failed ? "fail" : "pass");
+      say("VerifiedScanSummary", severity.total, severity.critical, severity.high, severity.medium, severity.low, severity.unknown);
+      if (gate.failed) {
+        failure = message("SeverityGateFailed", gate.matching, failOnSeverity);
+      }
+    } else if (observation) {
+      core.setOutput("results-count", total);
+      core.setOutput("error-count", error2);
+      core.setOutput("policy-conclusion", "not-evaluated");
+      core.warning(message("ReceiptMissingObservation"));
+      say("ObservationsSummary", total, error2, warning2, note);
+      if (failOnSeverity !== "none") {
+        failure = message("SeverityGateNeedsReceipt", failOnSeverity);
+      }
+    } else {
+      core.setOutput("policy-conclusion", "not-evaluated");
+      failure = message("ScanIncomplete", status, reasonList(reasons));
+    }
     try {
-      await deps.writeSummary(renderSummary({ organization, image, scannerVersion, counts: reports.counts }));
+      await deps.writeSummary(
+        renderSummary({
+          organization,
+          image,
+          scannerVersion,
+          status,
+          reasons,
+          counts: complete || observation ? reports.counts : void 0,
+          severity,
+          policy,
+          codeScanningResults: codeScanning?.kept
+        })
+      );
     } catch (summaryError) {
       say("SummaryFailed", summaryError instanceof Error ? summaryError.message : String(summaryError));
+    }
+    if (failure !== void 0) {
+      core.setFailed(sanitizeForActions(failure, secrets));
     }
   } catch (error2) {
     if (error2 instanceof CanceledError) {
@@ -22393,7 +23449,7 @@ async function runAction(deps) {
     if (privateDir !== void 0 && session !== void 0 && session.diagnosticTail !== "") {
       const target = diagnosticPath(privateDir);
       try {
-        fs5.writeFileSync(target, sanitizeForActions(session.diagnosticTail, secrets), { mode: 384 });
+        fs8.writeFileSync(target, sanitizeForActions(session.diagnosticTail, secrets), { mode: 384 });
         say("DiagnosticWritten", target);
       } catch {
       }
