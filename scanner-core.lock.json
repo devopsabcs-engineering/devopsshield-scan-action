@@ -1,7 +1,7 @@
 {
   "schema": "devopsshield.vendor-lock/v1",
   "sourceRepository": "https://github.com/devopsabcs-engineering/devopsshield-scanner-extension",
-  "sourceCommit": "ab56e30e511c174e4ee847fc8ecbb0d74be6e066",
+  "sourceCommit": "47e3667510777764c61375435bd9edb7b0cf99f9",
   "sourceTree": "c21b2b9df5318d0caf1ab4e98716082dc4491ed6",
   "sourcePath": "packages/scanner-core",
   "vendorPath": "src/vendor/scanner-core",
