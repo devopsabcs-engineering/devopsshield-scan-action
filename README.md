@@ -29,7 +29,7 @@ Pin the action by the full commit SHA of a release. Replace `<full-sha>` with th
 
 ### GitHub App Installation Token (Recommended)
 
-Create an organization-owned GitHub App with the read-only permissions in [docs/permissions.md](docs/permissions.md), install it on all repositories, and store its client ID as a variable and its private key as a secret in a protected environment.
+Create an organization-owned GitHub App with the read-only permissions in [docs/permissions.md](docs/permissions.md), install it on all repositories, and store its client ID as a variable and its private key as a secret in a protected environment. [docs/GITHUB_APP_PATTERN.md](docs/GITHUB_APP_PATTERN.md) walks through creating the App, the exact permission matrix, scheduled drift scans and token expiry.
 
 ```yaml
 name: DevOps Shield scan
