@@ -1,8 +1,11 @@
 ---
 title: DevOps Shield Security Scan
 description: GitHub Action that runs the digest-pinned DevOps Shield v6 scanner against a GitHub organization, verifies its scan receipt and writes validated SARIF and CSV reports
-ms.date: 2026-12-12
+ms.date: 2026-12-13
 ---
+
+> [!WARNING]
+> This repository has moved to [devopsshield/devopsshield-scan-action](https://github.com/devopsshield/devopsshield-scan-action). Use `devopsshield/devopsshield-scan-action` in new workflows. This copy receives no further updates.
 
 ## Overview
 
